@@ -280,6 +280,22 @@ img { max-width: 100%; display: block; }
   margin-bottom: 10px;
 }
 
+/* "kostenfrei" highlight */
+.free-pill {
+  display: inline-block;
+  background: var(--erdbeere);
+  color: #fff;
+  font-weight: 700;
+  font-size: .82rem;
+  line-height: 1.2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.free-pill-block { margin-bottom: 8px; white-space: normal; }
+.hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; }
+.hero-kicker .eyebrow { margin-bottom: 0; }
+
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
@@ -922,4 +938,10 @@ a.contact-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3
 @media (max-width: 400px) {
   .logo img { height: 30px; }
   .header-actions .btn-small { padding: 8px 11px; font-size: .8rem; }
+}
+
+.nowrap { white-space: nowrap; }
+.result-options .btn-large { flex-direction: column; gap: 2px; }
+@media (max-width: 480px) {
+  .result-options .btn-large { padding: 14px 14px; font-size: .98rem; }
 }
