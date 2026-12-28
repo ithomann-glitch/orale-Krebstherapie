@@ -268,7 +268,7 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Section basics ---------- */
 .section { padding: 56px 0; }
-.section-head { max-width: 720px; margin: 0 auto 32px; text-align: center; }
+.section-head { margin: 0 auto 32px; text-align: center; }
 .section-sub { font-size: 1.05rem; color: var(--schiefer); }
 .eyebrow {
   display: inline-block;
@@ -409,7 +409,6 @@ img { max-width: 100%; display: block; }
 /* ---------- Nebenwirkungen ---------- */
 /* ---------- Nutzen / "Was viele nicht wissen" ---------- */
 .insight { background: var(--honigmelone); }
-.insight .section-head { max-width: none; }
 .insight-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
