@@ -597,15 +597,6 @@ img { max-width: 100%; display: block; }
   align-items: flex-start;
   margin-bottom: 24px;
 }
-.result-icon {
-  flex-shrink: 0;
-  width: 40px; height: 40px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  background: #fff;
-  border: 2px solid;
-}
-.result-positive .result-icon { border-color: var(--avocado); }
 .result-banner h3 { margin-bottom: 6px; }
 .result-banner p { margin-bottom: 0; font-size: .95rem; }
 
