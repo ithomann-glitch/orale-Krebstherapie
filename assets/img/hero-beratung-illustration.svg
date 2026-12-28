@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1000" role="img" aria-labelledby="t">
+  <title id="t">Illustration: Hände zweier Personen am Beratungstisch, daneben Medikamentenpackungen und ein Einnahmeplan</title>
+  <defs>
+    <!-- Slight wobble so the clean paths read as hand-drawn, like the other illustrations -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="7"/>
+    </filter>
+    <pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="22" stroke="#e30613" stroke-width="4"/>
+    </pattern>
+    <pattern id="knit" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
+      <path d="M0 8 Q8.5 0 17 8 T34 8 M0 25 Q8.5 17 17 25 T34 25" fill="none" stroke="#e30613" stroke-width="3.5"/>
+    </pattern>
+  </defs>
+
+  <!-- Wall and table -->
+  <rect width="2200" height="1000" fill="#f3f4f0"/>
+  <path d="M0 215 L2200 185 L2200 1000 L0 1000 Z" fill="#dcebab"/>
+
+  <g filter="url(#rough)" fill="none" stroke="#e30613" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- table edge -->
+    <path d="M0 215 L2200 185"/>
+    <path d="M0 232 L2200 202" stroke-width="3" opacity=".5"/>
+
+    <!-- flyer stand in the back -->
+    <path d="M1560 190 L1575 70 L1690 66 L1700 186" fill="#fff"/>
+    <path d="M1592 98 L1672 95 M1590 120 L1660 118 M1588 142 L1675 139" stroke-width="4"/>
+
+    <!-- glass of water -->
+    <path d="M1860 120 L1878 300 Q1905 312 1932 300 L1950 120 Z" fill="#fff"/>
+    <path d="M1868 175 Q1905 185 1944 175" stroke-width="4"/>
+    <path d="M1890 200 L1880 270 M1912 205 L1905 250" stroke-width="3.5"/>
+
+    <!-- blister pack, back left -->
+    <g transform="rotate(-8 520 260)">
+      <rect x="400" y="215" width="250" height="100" rx="14" fill="#fff"/>
+      <g stroke-width="5">
+        <ellipse cx="445" cy="245" rx="18" ry="12"/><ellipse cx="505" cy="245" rx="18" ry="12"/><ellipse cx="565" cy="245" rx="18" ry="12"/><ellipse cx="620" cy="245" rx="16" ry="12"/>
+        <ellipse cx="445" cy="287" rx="18" ry="12"/><ellipse cx="505" cy="287" rx="18" ry="12"/><ellipse cx="565" cy="287" rx="18" ry="12"/>
+      </g>
+      <path d="M607 275 l26 24 M633 275 l-26 24" stroke-width="4"/>
+    </g>
+
+    <!-- medicine boxes, back middle -->
+    <path d="M1120 240 L1125 170 L1300 160 L1300 230 Z" fill="#fff"/>
+    <path d="M1125 170 L1160 140 L1330 132 L1300 160 M1330 132 L1330 200 L1300 230"/>
+    <path d="M1150 200 L1270 193" stroke-width="5"/>
+    <rect x="1150" y="210" width="40" height="12" rx="3" fill="#e30613" stroke="none"/>
+    <path d="M1360 250 L1362 195 L1480 190 L1478 246 Z" fill="#fff"/>
+    <path d="M1362 195 L1390 172 L1505 168 L1480 190 M1505 168 L1503 222 L1478 246"/>
+    <path d="M1385 220 L1455 217" stroke-width="5"/>
+
+    <!-- intake plan sheet -->
+    <path d="M820 300 L1300 268 L1338 575 L852 608 Z" fill="#fff"/>
+    <path d="M870 340 L1050 328" stroke-width="10"/>
+    <path d="M868 395 L1300 366 M873 450 L1307 421 M879 505 L1313 476 M884 557 L1320 530" stroke-width="4"/>
+    <path d="M985 383 L997 590 M1105 375 L1117 582 M1220 367 L1232 574" stroke-width="4"/>
+    <!-- sun / moon marks in the plan's header row -->
+    <circle cx="1045" cy="410" r="11" stroke-width="4"/>
+    <path d="M1045 388 v-8 M1045 432 v8 M1023 410 h-8 M1067 410 h8" stroke-width="3.5"/>
+    <path d="M1175 400 a14 14 0 1 0 14 22 a11 11 0 1 1 -14 -22" stroke-width="4"/>
+    <path d="M1258 398 l10 12 l18 -22" stroke-width="5"/>
+    <path d="M1030 470 l10 12 l18 -22 M1150 462 l10 12 l18 -22" stroke-width="5"/>
+
+    <!-- pharmacist: sleeve (navy polo, hatched) -->
+    <path d="M0 360 C180 340 380 320 560 330 L600 520 C400 545 190 590 0 640 Z" fill="url(#hatch)"/>
+    <path d="M560 330 L600 520"/>
+    <!-- forearm -->
+    <path d="M560 330 C650 340 740 355 805 372 L830 470 C760 485 680 500 600 520" fill="#fff"/>
+    <!-- watch -->
+    <path d="M640 335 L668 515" stroke-width="16" stroke-opacity=".9"/>
+    <rect x="628" y="400" width="52" height="58" rx="10" transform="rotate(-8 654 429)" fill="#fff"/>
+    <!-- hand pointing at the plan -->
+    <path d="M800 372 C840 365 880 372 905 390 L985 420 C1000 427 997 446 980 447 L905 440 C890 470 860 488 828 482 C800 476 792 440 800 372 Z" fill="#fff"/>
+    <path d="M905 440 C925 452 935 468 920 478 C900 490 870 488 850 480"/>
+    <path d="M880 382 C895 395 900 410 905 420" stroke-width="4"/>
+    <path d="M962 424 l-6 18" stroke-width="3.5"/>
+
+    <!-- patient: two sleeves (knit cardigan) -->
+    <path d="M2200 285 C2060 290 1920 305 1790 330 L1770 440 C1900 430 2060 425 2200 430 Z" fill="url(#knit)"/>
+    <path d="M2200 450 C2060 450 1900 460 1765 470 L1735 580 C1890 590 2060 610 2200 645 Z" fill="url(#knit)"/>
+    <path d="M1790 330 L1770 440 M1765 470 L1735 580"/>
+    <!-- lower hand, lying flat -->
+    <path d="M1765 470 C1700 470 1640 480 1585 495 C1545 506 1525 530 1540 552 C1555 572 1600 578 1650 574 C1690 572 1715 576 1735 580 Z" fill="#fff"/>
+    <path d="M1585 520 C1620 515 1650 515 1675 520 M1575 545 C1610 542 1645 542 1670 548" stroke-width="4"/>
+    <!-- upper hand resting on top, fingers curled over -->
+    <path d="M1790 330 C1740 330 1690 338 1650 350 C1610 342 1580 352 1572 372 C1550 380 1540 400 1550 418 C1540 436 1548 458 1572 466 C1585 488 1612 496 1640 486 C1680 484 1730 470 1770 440 Z" fill="#fff"/>
+    <path d="M1650 350 C1640 372 1638 395 1645 410 M1572 372 C1595 378 1625 380 1645 410 M1550 418 C1580 418 1615 420 1645 430 M1572 466 C1600 456 1625 448 1648 450" stroke-width="5"/>
+    <!-- thumb -->
+    <path d="M1745 338 C1715 352 1690 372 1672 398 C1662 414 1672 426 1688 418 C1710 400 1735 385 1768 378" fill="#fff"/>
+  </g>
+</svg>
