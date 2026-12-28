@@ -426,20 +426,7 @@ img { max-width: 100%; display: block; }
 .insight-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--erdbeere); }
 .insight-card strong { display: block; font-family: var(--font-head); color: var(--heading); font-size: 1.05rem; margin-bottom: 6px; }
 .insight-card p { font-size: .92rem; margin: 0; }
-.insight-cta {
-  max-width: 820px;
-  margin: 28px auto 0;
-  display: flex;
-  align-items: center;
-  gap: 18px 28px;
-  justify-content: space-between;
-  background: #fff;
-  border-radius: var(--radius-m);
-  padding: 20px 24px;
-  box-shadow: var(--shadow-card);
-}
-.insight-cta p { margin: 0; font-size: .98rem; color: var(--heading); }
-.insight-cta .btn { flex-shrink: 0; }
+.insight-cta { margin-top: 28px; text-align: center; }
 
 /* Themen-Karussell: the rail drifts continuously to the left (endless
    loop via cloned cards, driven by script.js) and stops on hover. Drag/swipe
@@ -920,7 +907,6 @@ a.contact-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3
   .leistung-grid { grid-template-columns: 1fr; }
   .topic-track { --topic-per-view: 1.15; --topic-gap: 14px; }
   .insight-grid { grid-template-columns: 1fr; }
-  .insight-cta { flex-direction: column; align-items: stretch; text-align: center; }
   .vertrauen-facts { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
   .form-row-half { grid-template-columns: 1fr; }
