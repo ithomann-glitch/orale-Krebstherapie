@@ -293,6 +293,7 @@ img { max-width: 100%; display: block; }
   white-space: nowrap;
 }
 .free-pill-block { margin-bottom: 8px; white-space: normal; }
+.free-pill[hidden] { display: none; }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -600,11 +601,6 @@ img { max-width: 100%; display: block; }
 .result-banner h3 { margin-bottom: 6px; }
 .result-banner p { margin-bottom: 0; font-size: .95rem; }
 
-.result-criteria-label { font-weight: 700; color: var(--heading); font-size: .92rem; margin: 10px 0 4px !important; }
-.result-criteria { list-style: none; margin: 0 0 8px; padding: 0; }
-.result-criteria li { position: relative; padding-left: 22px; font-size: .92rem; margin-bottom: 3px; }
-.result-criteria li::before { content: "✓"; position: absolute; left: 0; color: var(--avocado); font-weight: 800; }
-.result-criteria-cost { font-size: .92rem; font-weight: 600; color: var(--heading); margin-bottom: 10px !important; }
 
 .result-options {
   background: var(--morgentau);
@@ -613,12 +609,6 @@ img { max-width: 100%; display: block; }
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.result-option-note {
-  text-align: center;
-  font-size: .88rem;
-  color: var(--schiefer);
-  margin: 0;
 }
 
 .check-nav { margin-top: 20px; }

@@ -88,13 +88,19 @@
     if (step === 'result-yes') updateResult();
   }
 
-  // The check always ends on the positive result with the booking options,
-  // whatever was answered.
+  // The check always ends on the result with the booking options. Only if
+  // both eligibility questions were answered with "Ja" does it state an
+  // entitlement; otherwise it offers a consultation without claiming one.
   function updateResult() {
     var forOther = answers['1'] === 'angehoerige';
-    widget.querySelectorAll('[data-step="result-yes"] [data-selbst]').forEach(function (el) {
-      el.textContent = el.getAttribute(forOther ? 'data-angehoerige' : 'data-selbst');
-    });
+    var eligible = answers['2'] === 'yes' && answers['3'] === 'yes';
+    document.getElementById('result-pill').hidden = !eligible;
+    document.getElementById('result-title').textContent = eligible
+      ? (forOther ? 'Ihr Angehöriger hat Anspruch.' : 'Sie haben Anspruch.')
+      : (forOther ? 'Wir beraten Sie und Ihren Angehörigen gern.' : 'Wir beraten Sie gern.');
+    document.getElementById('result-text').textContent = eligible
+      ? 'Melden Sie sich telefonisch oder per E-Mail – im Vorgespräch klären wir alles Weitere.'
+      : 'Eine Beratung zu Ihren Medikamenten ist in jedem Fall möglich – melden Sie sich telefonisch oder per E-Mail.';
   }
 
   widget.querySelectorAll('.check-answer').forEach(function (btn) {
