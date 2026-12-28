@@ -85,6 +85,25 @@
       progressBar.style.width = '100%';
     }
     backBtn.hidden = step === '1';
+    if (step === 'result-yes') updateResult();
+  }
+
+  // The check always ends on the positive result with the booking options
+  // (a consultation is possible in any case). If a question was answered
+  // with "Nein", the heading must not claim an entitlement, so it switches
+  // to a neutral variant.
+  function updateResult() {
+    var forOther = answers['1'] === 'angehoerige';
+    var allYes = answers['2'] === 'yes' && answers['3'] === 'yes';
+    var title = widget.querySelector('[data-step="result-yes"] h3');
+    var text = widget.querySelector('[data-step="result-yes"] .result-banner p');
+    if (allYes) {
+      title.textContent = title.getAttribute(forOther ? 'data-angehoerige' : 'data-selbst');
+      text.textContent = text.getAttribute(forOther ? 'data-angehoerige' : 'data-selbst');
+    } else {
+      title.textContent = forOther ? 'Wir beraten Sie und Ihren Angehörigen gern.' : 'Wir beraten Sie gern.';
+      text.textContent = 'Ob die Leistung der Krankenkasse in Ihrem Fall greift, klären wir gemeinsam. Eine Beratung zu Ihren Medikamenten ist in jedem Fall möglich – melden Sie sich telefonisch oder per E-Mail.';
+    }
   }
 
   widget.querySelectorAll('.check-answer').forEach(function (btn) {
@@ -100,12 +119,6 @@
         widget.querySelectorAll('[data-selbst]').forEach(function (el) {
           el.textContent = el.getAttribute(value === 'angehoerige' ? 'data-angehoerige' : 'data-selbst');
         });
-      }
-
-      if (value === 'no') {
-        history.push('result-no');
-        showStep('result-no');
-        return;
       }
 
       var next;
