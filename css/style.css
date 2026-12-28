@@ -451,7 +451,7 @@ img { max-width: 100%; display: block; }
 }
 .topic-card {
   flex: 0 0 calc((100% - (var(--topic-per-view) - 1) * var(--topic-gap)) / var(--topic-per-view));
-  background: var(--honigmelone);
+  background: var(--guave);
   border-radius: var(--radius-m);
   padding: 22px 22px 20px;
   box-shadow: var(--shadow-card);
