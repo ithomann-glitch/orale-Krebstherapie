@@ -409,6 +409,7 @@ img { max-width: 100%; display: block; }
 /* ---------- Nebenwirkungen ---------- */
 /* ---------- Nutzen / "Was viele nicht wissen" ---------- */
 .insight { background: var(--honigmelone); }
+.insight .section-head { max-width: none; }
 .insight-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
