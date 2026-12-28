@@ -342,8 +342,6 @@ img { max-width: 100%; display: block; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin: 18px 0 6px; }
 .hero-sub a { color: var(--avocado); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(19,106,33,.35); text-underline-offset: 3px; }
 .hero-sub a:hover { text-decoration-color: currentColor; }
-.hero-cta-note { margin: 0; font-size: .9rem; color: var(--schiefer); line-height: 1.35; }
-.hero-cta-note strong { display: block; color: var(--erdbeere); font-size: 1.05rem; }
 .hero-trust {
   list-style: none;
   padding: 0;
