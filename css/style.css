@@ -496,6 +496,9 @@ img { max-width: 100%; display: block; }
   margin-bottom: 12px;
 }
 .zg-card-body > p:not(.zg-quote) { font-size: .92rem; margin-bottom: 0; }
+.zg-mail, .step-mail { font-weight: 700; font-size: .9rem; color: var(--avocado); text-decoration: underline; text-underline-offset: 3px; }
+.zg-mail:hover, .step-mail:hover { color: var(--erdbeere); }
+.step-mail { align-self: center; margin-top: 10px; }
 .zg-actions {
   margin-top: auto;
   padding-top: 20px;
@@ -610,7 +613,7 @@ img { max-width: 100%; display: block; }
 .result-negative .result-icon { border-color: var(--schiefer); }
 .result-banner h3 { margin-bottom: 6px; }
 .result-banner p { margin-bottom: 0; font-size: .95rem; }
-.result-negative .btn { margin-top: 12px; }
+.result-negative .btn { margin: 12px 10px 0 0; }
 
 .result-options {
   background: var(--morgentau);
