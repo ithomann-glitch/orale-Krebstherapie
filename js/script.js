@@ -98,9 +98,12 @@
     document.getElementById('result-title').textContent = eligible
       ? (forOther ? 'Ihr Angehöriger hat Anspruch.' : 'Sie haben Anspruch.')
       : (forOther ? 'Wir beraten Sie und Ihren Angehörigen gern.' : 'Wir beraten Sie gern.');
-    document.getElementById('result-text').textContent = eligible
+    // Static markup only (no user input), so innerHTML is safe here.
+    document.getElementById('result-text').innerHTML = eligible
       ? 'Melden Sie sich telefonisch oder per E-Mail – im Vorgespräch klären wir alles Weitere.'
-      : 'Eine Beratung zu Ihren Medikamenten ist in jedem Fall möglich – melden Sie sich telefonisch oder per E-Mail.';
+      : 'Eine Beratung zu Ihren Medikamenten ist in jedem Fall möglich, zum Beispiel durch unseren ' +
+        '<a href="https://sk-apotheken.de/medikationscheck-bei-polymedikation/" target="_blank" rel="noopener">Medi-Check bei Polymedikation</a>. ' +
+        'Melden Sie sich telefonisch oder per E-Mail.';
   }
 
   widget.querySelectorAll('.check-answer').forEach(function (btn) {
