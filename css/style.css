@@ -308,11 +308,15 @@ img { max-width: 100%; display: block; }
   aspect-ratio: 2.2 / 1;
   overflow: hidden;
 }
+/* The photo fills the whole hero (behind the text card, down to the next
+   section); .hero-media only reserves the visible strip above the card. */
 .hero-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 15%;
+  object-position: 50% 35%;
   display: block;
 }
 /* Margin-top lives on .container (not .hero-copy) so the percentage
@@ -944,4 +948,11 @@ a.contact-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3
 .result-options .btn-large { flex-direction: column; gap: 2px; }
 @media (max-width: 480px) {
   .result-options .btn-large { padding: 14px 14px; font-size: .98rem; }
+}
+
+/* Phones: the card is too tall for a full background photo, so the photo
+   is shown as its own strip above the card instead. */
+@media (max-width: 760px) {
+  .hero-media { aspect-ratio: 1.5 / 1; position: relative; }
+  .hero-photo { object-position: 58% 60%; }
 }
