@@ -32,6 +32,7 @@
   var HORIZON_DAYS = 21;       // availability is planned three weeks ahead
   var LEAD_MINUTES = 60;       // slots closer than this to "now" are not offered
   var REMIND_DAYS_BEFORE_END = 5;
+  var REMIND_EVERY_DAYS = 21;    // e-mail to onko@sk-apotheken.de every three weeks
 
   /* ---------- date helpers (local time, Europe/Berlin in the real setup) ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -71,6 +72,8 @@
     var d = { availability: {}, bookings: [], log: [] };
     fillPattern(d, DEMO_PATTERN);
     log(d, 'Demo gestartet: Verfügbarkeiten für die nächsten 21 Tage angelegt (Mo 09–12, Di 14–17, Do 10–13 Uhr).');
+    d.remindedAt = today().getTime();
+    log(d, 'E-Mail an onko@sk-apotheken.de: Erinnerung, die Rückruf-Zeiten für die nächsten 3 Wochen einzutragen – mit direktem Link zur Rückruf-Verwaltung. Kommt automatisch alle 3 Wochen.');
     return d;
   }
   function fillPattern(d, pattern) {
@@ -255,7 +258,10 @@
           var dates = Object.keys(data().availability).sort();
           var last = dates.length ? dates[dates.length - 1] : null;
           var daysLeft = last ? Math.round((parseDate(last) - today()) / 86400000) : -1;
-          return { plannedUntil: last, daysLeft: daysLeft, remindBefore: REMIND_DAYS_BEFORE_END };
+          var d = data();
+          var next = d.remindedAt ? new Date(d.remindedAt + REMIND_EVERY_DAYS * 86400000) : new Date(today().getTime() + REMIND_EVERY_DAYS * 86400000);
+          return { plannedUntil: last, daysLeft: daysLeft, remindBefore: REMIND_DAYS_BEFORE_END,
+            remindEvery: REMIND_EVERY_DAYS, nextReminder: isoDate(next), remindTo: 'onko@sk-apotheken.de' };
         });
       },
       reset: function () {

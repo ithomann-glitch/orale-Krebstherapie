@@ -385,3 +385,17 @@ function planned_until(): ?string
     $v = db()->query('SELECT MAX(date) FROM availability')->fetchColumn();
     return $v ?: null;
 }
+
+function admin_link(): string
+{
+    return rtrim((string) cfg('site_url'), '/') . '/admin.html';
+}
+
+// date (Y-m-d) of the next three-weekly reminder e-mail
+function next_availability_reminder(): string
+{
+    $every = max(1, (int) (cfg('availability_remind_every_days') ?: 21));
+    $last = (int) (meta_get('availability_reminded') ?: 0);
+    return date('Y-m-d', $last ? max($last + $every * 86400, time()) : time());
+}
+

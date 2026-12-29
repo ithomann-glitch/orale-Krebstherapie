@@ -200,7 +200,6 @@ try {
                 if ($blocks) $ins->execute([$date, json_encode($blocks)]); else $del->execute([$date]);
             }
             db()->exec('COMMIT');
-            meta_set('availability_warned', '');
             log_event('Wochenmuster für die nächsten ' . cfg('horizon_days') . ' Tage übernommen. Neue Zeitfenster sind sofort buchbar.');
             out(['ok' => true]);
 
@@ -230,6 +229,9 @@ try {
                 'plannedUntil' => $until,
                 'daysLeft' => $until ? (int) round((strtotime($until) - strtotime('today')) / 86400) : -1,
                 'remindBefore' => (int) cfg('availability_warn_days'),
+                'remindEvery' => (int) (cfg('availability_remind_every_days') ?: 21),
+                'nextReminder' => next_availability_reminder(),
+                'remindTo' => (string) cfg('notify_email'),
                 'calendarUrl' => rtrim($self, '/') . '/kalender.php?key=' . derived_key('calendar'),
             ]);
 

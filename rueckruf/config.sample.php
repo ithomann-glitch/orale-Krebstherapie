@@ -49,7 +49,8 @@ return [
     // Automatische Erinnerungen
     'remind_staff_minutes' => 15,   // E-Mail ans Team X Minuten vor jedem Rückruf (0 = aus)
     'remind_patient_hours' => 24,   // E-Mail an Patient:in X Stunden vorher (nur wenn E-Mail angegeben)
-    'availability_warn_days' => 5,  // Erinnerung, neue Verfügbarkeiten einzutragen
+    'availability_remind_every_days' => 21, // alle X Tage E-Mail an notify_email: neue Zeiten eintragen (mit Link zur Verwaltung)
+    'availability_warn_days' => 5,  // Hinweis in der Verwaltung, wenn die Zeiten nur noch so viele Tage reichen
 
     // Datenschutz: Buchungen X Tage nach dem Termin automatisch löschen
     'retention_days' => 28,

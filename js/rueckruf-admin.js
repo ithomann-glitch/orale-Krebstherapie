@@ -80,7 +80,11 @@
       ? 'Es sind keine Verfügbarkeiten eingetragen. Patient:innen können aktuell keinen Rückruf buchen.'
       : due
         ? 'Ihre Verfügbarkeiten reichen nur noch bis ' + dateLabel(status.plannedUntil).dm + '. Bitte tragen Sie jetzt die nächsten drei Wochen ein.'
-        : 'Verfügbarkeiten eingetragen bis ' + dateLabel(status.plannedUntil).dm + '. Sie werden ' + status.remindBefore + ' Tage vorher per E-Mail erinnert, neue einzutragen.';
+        : 'Verfügbarkeiten eingetragen bis ' + dateLabel(status.plannedUntil).dm + '.';
+    if (status.nextReminder) {
+      text += ' Alle 3 Wochen kommt eine Erinnerung mit direktem Link hierher an ' + (status.remindTo || 'onko@sk-apotheken.de')
+        + ' – die nächste am ' + dateLabel(status.nextReminder).dm + '.';
+    }
     return h('div', { class: 'admin-banner ' + (due || !status.plannedUntil ? 'is-due' : 'is-ok') }, [
       h('span', { text: text }),
       h('button', { type: 'button', class: 'rr-link', text: 'Abmelden', on: { click: function () { active = false; store.admin.logout().then(function () { renderLogin(); }); } } })

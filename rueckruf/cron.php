@@ -49,18 +49,19 @@ if ($hours > 0) {
     }
 }
 
-// 3) Reminder to enter new availability (at most every 2 days)
-$until = planned_until();
-$left = $until ? (int) round((strtotime($until) - strtotime('today')) / 86400) : -1;
-$last = (int) (meta_get('availability_warned') ?: 0);
-if ($left < (int) cfg('availability_warn_days') && $now - $last > 2 * 86400) {
-    send_mail((string) cfg('notify_email'), 'Bitte neue Rückruf-Zeiten eintragen',
-        ($until ? 'Die eingetragenen Rückruf-Zeiten reichen nur noch bis ' . date('d.m.Y', strtotime($until)) . '.'
-                : 'Es sind keine Rückruf-Zeiten eingetragen – Patient:innen können aktuell keinen Rückruf buchen.')
-        . "\n\nBitte tragen Sie im Verwaltungsbereich die Zeiten für die nächsten drei Wochen ein:\n"
-        . rtrim((string) cfg('site_url'), '/') . "/admin.html");
-    meta_set('availability_warned', (string) $now);
-    log_event('Erinnerung gesendet: neue Verfügbarkeiten eintragen.');
+// 3) Every three weeks: reminder to enter the times for the next three weeks, with a direct link
+$every = max(1, (int) (cfg('availability_remind_every_days') ?: 21));
+$last = (int) (meta_get('availability_reminded') ?: 0);
+if ($now - $last >= $every * 86400 - 1800) {   // small tolerance, cron does not run to the second
+    $until = planned_until();
+    send_mail((string) cfg('notify_email'), 'Erinnerung: Rückruf-Zeiten für die nächsten 3 Wochen eintragen',
+        "Guten Tag,\n\nbitte tragen Sie die Rückruf-Zeiten für die nächsten drei Wochen ein.\n\n"
+        . ($until ? 'Aktuell sind Zeiten bis ' . date('d.m.Y', strtotime($until)) . ' eingetragen.'
+                  : 'Aktuell sind keine Zeiten eingetragen – Patient:innen können keinen Rückruf buchen.')
+        . "\n\nDirekt zur Rückruf-Verwaltung:\n" . admin_link()
+        . "\n\nDiese Erinnerung kommt automatisch alle " . ($every % 7 ? $every . ' Tage' : ($every / 7) . ' Wochen') . '.');
+    meta_set('availability_reminded', (string) $now);
+    log_event('Erinnerung an ' . cfg('notify_email') . ' gesendet: Zeiten für die nächsten 3 Wochen eintragen.');
     $done[] = 'Verfügbarkeits-Erinnerung';
 }
 
