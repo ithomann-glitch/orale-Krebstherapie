@@ -228,9 +228,9 @@
   function viewCancelled() {
     return h('div', { class: 'rr-step rr-done' }, [
       h('h3', { text: 'Ihr Rückruf wurde storniert.' }),
-      h('p', { class: 'rr-hint', text: 'Das Zeitfenster ist wieder für andere frei. Sie können jederzeit einen neuen Rückruf vereinbaren.' }),
+      h('p', { class: 'rr-hint', text: 'Das Zeitfenster ist wieder für andere frei. Sie können jederzeit einen neuen Termin buchen.' }),
       h('div', { class: 'rr-actions' }, [
-        h('button', { type: 'button', class: 'btn btn-primary', text: 'Neuen Rückruf vereinbaren', on: { click: function () {
+        h('button', { type: 'button', class: 'btn btn-primary', text: 'Neuen Termin buchen', on: { click: function () {
           state.step = 'select'; state.slot = null; state.booking = null; loadSlots();
         } } })
       ])

@@ -33,12 +33,12 @@
   var picked = { day: null, slot: null };   // keeps the choice across re-renders
 
   var toggle = h('button', { type: 'button', class: 'rrq-toggle', 'aria-expanded': 'false', 'aria-controls': 'rrq-panel' }, [
-    h('img', { src: 'assets/img/icons/telefon.svg', alt: '', class: 'rrq-toggle-icon' }), h('span', { text: 'Rückruf vereinbaren' })
+    h('img', { src: 'assets/img/icons/telefon.svg', alt: '', class: 'rrq-toggle-icon' }), h('span', { text: 'Jetzt Termin zum Erstgespräch buchen' })
   ]);
   var body = h('div', { class: 'rrq-body' });
-  var panel = h('div', { class: 'rrq-panel', id: 'rrq-panel', role: 'dialog', 'aria-label': 'Rückruf vereinbaren', hidden: true }, [
+  var panel = h('div', { class: 'rrq-panel', id: 'rrq-panel', role: 'dialog', 'aria-label': 'Jetzt Termin zum Erstgespräch buchen', hidden: true }, [
     h('div', { class: 'rrq-head' }, [
-      h('strong', { text: 'Rückruf vereinbaren' }),
+      h('strong', { text: 'Jetzt Termin zum Erstgespräch buchen' }),
       h('button', { type: 'button', class: 'rrq-close', 'aria-label': 'Schließen', text: '×', on: { click: function () { setOpen(false); } } })
     ]),
     body
