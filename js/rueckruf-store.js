@@ -36,6 +36,7 @@
 
   /* ---------- date helpers (local time, Europe/Berlin in the real setup) ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function isWeekend(d) { return d.getDay() === 0 || d.getDay() === 6; }   // no callbacks on weekends
   function isoDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function parseDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
@@ -80,6 +81,7 @@
     var start = today();
     for (var i = 0; i < HORIZON_DAYS; i++) {
       var day = addDays(start, i);
+      if (isWeekend(day)) continue;
       var blocks = pattern[day.getDay()];
       var key = isoDate(day);
       if (blocks && blocks.length) d.availability[key] = blocks.map(function (b) { return { start: b.start, end: b.end }; });
@@ -93,6 +95,7 @@
 
   /* ---------- slot generation ---------- */
   function slotsForDay(d, date) {
+    if (isWeekend(parseDate(date))) return [];
     var blocks = d.availability[date] || [];
     var out = [];
     blocks.forEach(function (b) {
@@ -214,6 +217,7 @@
         return later(function () {
           var d = data(); var out = [];
           for (var i = 0; i < HORIZON_DAYS; i++) {
+            if (isWeekend(addDays(today(), i))) continue;
             var date = isoDate(addDays(today(), i));
             var slots = slotsForDay(d, date);
             out.push({
@@ -229,6 +233,7 @@
       setBlocks: function (date, blocks) {
         return later(function () {
           var d = data();
+          if (isWeekend(parseDate(date))) return;
           blocks.forEach(function (b) { if (b.end && toMin(b.end) > toMin(LATEST_END)) b.end = LATEST_END; });
           var clean = blocks.filter(function (b) { return b.start && b.end && toMin(b.end) - toMin(b.start) >= SLOT_MINUTES; })
             .sort(function (a, b) { return toMin(a.start) - toMin(b.start); });

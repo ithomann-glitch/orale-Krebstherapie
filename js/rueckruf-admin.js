@@ -11,7 +11,7 @@
   var app = document.getElementById('admin-app');
   if (!store || !app) return;
 
-  var WEEKDAYS = [[1, 'Montag'], [2, 'Dienstag'], [3, 'Mittwoch'], [4, 'Donnerstag'], [5, 'Freitag'], [6, 'Samstag']];
+  var WEEKDAYS = [[1, 'Montag'], [2, 'Dienstag'], [3, 'Mittwoch'], [4, 'Donnerstag'], [5, 'Freitag']];   // Mo–Fr only, no weekends
   var pattern = null;   // { weekday: [{start,end}] } being edited
 
   function h(tag, attrs, children) {

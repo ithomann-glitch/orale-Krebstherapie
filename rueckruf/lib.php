@@ -104,7 +104,11 @@ function horizon_dates(): array
 {
     $out = [];
     $d = new DateTimeImmutable('today');
-    for ($i = 0; $i < (int) cfg('horizon_days'); $i++) $out[] = $d->modify("+$i day")->format('Y-m-d');
+    for ($i = 0; $i < (int) cfg('horizon_days'); $i++) {
+        $day = $d->modify("+$i day");
+        if ((int) $day->format('N') >= 6) continue;   // no callbacks on Saturdays and Sundays
+        $out[] = $day->format('Y-m-d');
+    }
     return $out;
 }
 
