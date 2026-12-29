@@ -11,7 +11,6 @@
   if (!store) return;
   var MINE = 'skRueckrufMine';
   var mainSection = document.getElementById('rueckruf');
-  var hero = document.querySelector('.hero');
 
   function h(tag, attrs, children) {
     var el = document.createElement(tag);
@@ -175,17 +174,6 @@
   var t = remembered();
   if (t) store.getBooking(t).then(function (b) { if (b && b.status === 'gebucht') booking = b; });
 
-  // Floating button: visible after the hero, hidden while the full booking section is on screen
-  var ticking = false;
-  function update() {
-    ticking = false;
-    var past = hero ? window.scrollY > hero.offsetHeight - 80 : window.scrollY > 400;
-    var r = mainSection ? mainSection.getBoundingClientRect() : null;
-    var mainVisible = r && r.top < window.innerHeight * 0.8 && r.bottom > window.innerHeight * 0.2;
-    var show = open || (past && !mainVisible);
-    root.classList.toggle('is-visible', show);
-  }
-  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  window.addEventListener('resize', update);
-  update();
+  // Floating button: always visible, wherever the page is scrolled to
+  root.classList.add('is-visible');
 })();

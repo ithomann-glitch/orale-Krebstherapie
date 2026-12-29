@@ -306,3 +306,8 @@
 .rrq-body .rr-consent-box.is-invalid { padding: 10px 12px; }
 .rrq-body .rr-consent-box.is-invalid .rr-consent { margin: 0; }
 .rr-form-error { margin: 0 0 12px; }
+
+/* booking button is always on screen: keep the end of the page readable */
+.site-footer { padding-bottom: 90px; }
+@media (max-width: 760px) { .site-footer { padding-bottom: calc(100px + env(safe-area-inset-bottom)); } }
+.footer-cta { width: auto; max-width: 100%; white-space: normal; text-align: center; }
