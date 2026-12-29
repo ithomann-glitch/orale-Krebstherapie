@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Rückruf-Tool · Besucher-Widget
+   Steps: Tag wählen -> Zeitfenster wählen -> Name & Telefon -> verbindlich
+   buchen -> Bestätigung (mit Verschieben / Stornieren).
+   Talks only to window.RueckrufStore, so the backend can be swapped.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var root = document.getElementById('rueckruf-widget');
+  var store = window.RueckrufStore;
+  if (!root || !store) return;
+
+  var MINE = 'skRueckrufMine';
+  var state = {
+    step: 'select',          // select | form | done | cancelled
+    slots: [],
+    day: null,
+    slot: null,
+    booking: null,
+    rescheduling: false,
+    loading: true,
+    error: ''
+  };
+
+  /* ---------- tiny DOM helper (text is always set via textContent) ---------- */
+  function h(tag, attrs, children) {
+    var el = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') el.textContent = attrs[k];
+      else if (k === 'on') Object.keys(attrs.on).forEach(function (ev) { el.addEventListener(ev, attrs.on[ev]); });
+      else if (attrs[k] === true) el.setAttribute(k, '');
+      else if (attrs[k] !== false && attrs[k] != null) el.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return el;
+  }
+  function remember(token) { try { if (token) localStorage.setItem(MINE, token); else localStorage.removeItem(MINE); } catch (e) {} }
+  function remembered() { try { return localStorage.getItem(MINE); } catch (e) { return null; } }
+
+  function dayLabel(date) {
+    var d = store.parseDate(date);
+    return {
+      wd: d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', ''),
+      dm: d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })
+    };
+  }
+  function longDate(date) {
+    return store.parseDate(date).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  /* ---------- data ---------- */
+  function loadSlots() {
+    state.loading = true; render();
+    return store.getFreeSlots().then(function (slots) {
+      state.slots = slots;
+      state.loading = false;
+      var days = uniqueDays();
+      if (!state.day || days.indexOf(state.day) === -1) state.day = days[0] || null;
+      if (state.slot && !slots.some(function (s) { return s.date === state.slot.date && s.start === state.slot.start; })) state.slot = null;
+      render();
+    });
+  }
+  function uniqueDays() {
+    var seen = [];
+    state.slots.forEach(function (s) { if (seen.indexOf(s.date) === -1) seen.push(s.date); });
+    return seen;
+  }
+
+  /* ---------- views ---------- */
+  function progress() {
+    var steps = ['Termin wählen', 'Ihre Daten', 'Bestätigung'];
+    var active = state.step === 'select' ? 0 : state.step === 'form' ? 1 : 2;
+    return h('ol', { class: 'rr-progress', 'aria-label': 'Fortschritt' }, steps.map(function (label, i) {
+      return h('li', { class: i < active ? 'is-done' : i === active ? 'is-active' : '' }, [
+        h('span', { class: 'rr-progress-num', text: String(i + 1) }), h('span', { text: label })
+      ]);
+    }));
+  }
+
+  function viewSelect() {
+    var wrap = h('div', { class: 'rr-step' });
+    wrap.appendChild(h('h3', { text: state.rescheduling ? 'Neuen Termin für Ihren Rückruf wählen' : 'Wann dürfen wir Sie anrufen?' }));
+    wrap.appendChild(h('p', { class: 'rr-hint', text: 'Das Vorgespräch dauert etwa 30 Minuten. Es werden nur freie Zeitfenster angezeigt.' }));
+
+    if (state.loading) { wrap.appendChild(h('p', { class: 'rr-loading', text: 'Freie Zeitfenster werden geladen …' })); return wrap; }
+    var days = uniqueDays();
+    if (!days.length) {
+      wrap.appendChild(h('div', { class: 'rr-empty' }, [
+        h('p', { text: 'Aktuell sind keine Rückruf-Termine frei. Rufen Sie uns gern direkt an oder schreiben Sie uns.' }),
+        h('p', {}, [h('a', { href: 'tel:04215975680', text: '0421 59 75 68 0' }), ' · ', h('a', { href: 'mailto:onko@sk-apotheken.de', text: 'onko@sk-apotheken.de' })])
+      ]));
+      return wrap;
+    }
+
+    wrap.appendChild(h('p', { class: 'rr-label', text: '1. Tag wählen' }));
+    wrap.appendChild(h('div', { class: 'rr-days', role: 'listbox', 'aria-label': 'Verfügbare Tage' }, days.map(function (date) {
+      var l = dayLabel(date);
+      var count = state.slots.filter(function (s) { return s.date === date; }).length;
+      return h('button', {
+        type: 'button', class: 'rr-day' + (date === state.day ? ' is-selected' : ''), role: 'option',
+        'aria-selected': String(date === state.day),
+        on: { click: function () { state.day = date; state.slot = null; render(); } }
+      }, [h('span', { class: 'rr-day-wd', text: l.wd }), h('span', { class: 'rr-day-dm', text: l.dm }), h('span', { class: 'rr-day-count', text: count + ' frei' })]);
+    })));
+
+    wrap.appendChild(h('p', { class: 'rr-label', text: '2. Uhrzeit wählen · ' + longDate(state.day) }));
+    wrap.appendChild(h('div', { class: 'rr-slots' }, state.slots.filter(function (s) { return s.date === state.day; }).map(function (s) {
+      var sel = state.slot && state.slot.date === s.date && state.slot.start === s.start;
+      return h('button', {
+        type: 'button', class: 'rr-slot' + (sel ? ' is-selected' : ''), 'aria-pressed': String(!!sel),
+        on: { click: function () { state.slot = s; render(); } }
+      }, [s.start + ' Uhr']);
+    })));
+
+    var actions = h('div', { class: 'rr-actions' });
+    if (state.rescheduling) {
+      actions.appendChild(h('button', { type: 'button', class: 'btn btn-ghost', text: 'Abbrechen', on: { click: function () { state.rescheduling = false; state.step = 'done'; render(); } } }));
+      actions.appendChild(h('button', {
+        type: 'button', class: 'btn btn-primary', disabled: !state.slot, text: 'Termin verschieben',
+        on: { click: doReschedule }
+      }));
+    } else {
+      actions.appendChild(h('button', {
+        type: 'button', class: 'btn btn-primary', disabled: !state.slot, text: 'Weiter',
+        on: { click: function () { state.step = 'form'; state.error = ''; render(); } }
+      }));
+    }
+    wrap.appendChild(actions);
+    if (state.error) wrap.appendChild(h('p', { class: 'rr-error', role: 'alert', text: state.error }));
+    return wrap;
+  }
+
+  function viewForm() {
+    var s = state.slot;
+    var form = h('form', { class: 'rr-step rr-form', novalidate: true });
+    form.appendChild(h('h3', { text: 'Wer soll zurückgerufen werden?' }));
+    form.appendChild(h('div', { class: 'rr-summary' }, [
+      h('span', { text: longDate(s.date) + ', ' + s.start + '–' + s.end + ' Uhr' }),
+      h('button', { type: 'button', class: 'rr-link', text: 'ändern', on: { click: function () { state.step = 'select'; render(); } } })
+    ]));
+
+    function field(id, label, type, required, autocomplete, help) {
+      return h('div', { class: 'rr-field' }, [
+        h('label', { for: id, text: label + (required ? ' *' : ' (optional)') }),
+        h('input', { id: id, name: id, type: type, required: required, autocomplete: autocomplete, inputmode: type === 'tel' ? 'tel' : null }),
+        help ? h('small', { text: help }) : null
+      ]);
+    }
+    form.appendChild(field('rr-name', 'Name', 'text', true, 'name'));
+    form.appendChild(field('rr-phone', 'Telefonnummer', 'tel', true, 'tel', 'Unter dieser Nummer rufen wir Sie zum gewählten Zeitpunkt an.'));
+    form.appendChild(field('rr-email', 'E-Mail', 'email', false, 'email', 'Für Ihre Bestätigung und den Link zum Verschieben oder Stornieren.'));
+    form.appendChild(h('label', { class: 'rr-consent' }, [
+      h('input', { type: 'checkbox', id: 'rr-consent', required: true }),
+      h('span', { text: 'Ich willige ein, dass die sk-Apotheken meine Angaben zur Vereinbarung und Durchführung des Rückrufs verarbeiten. Details in der Datenschutzerklärung. *' })
+    ]));
+
+    form.appendChild(h('div', { class: 'rr-actions' }, [
+      h('button', { type: 'button', class: 'btn btn-ghost', text: 'Zurück', on: { click: function () { state.step = 'select'; render(); } } }),
+      h('button', { type: 'submit', class: 'btn btn-primary', text: 'Rückruf verbindlich vereinbaren' })
+    ]));
+    if (state.error) form.appendChild(h('p', { class: 'rr-error', role: 'alert', text: state.error }));
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = form.querySelector('#rr-name').value.trim();
+      var phone = form.querySelector('#rr-phone').value.trim();
+      var email = form.querySelector('#rr-email').value.trim();
+      var consent = form.querySelector('#rr-consent').checked;
+      var err = '';
+      if (name.length < 2) err = 'Bitte geben Sie Ihren Namen an.';
+      else if (phone.replace(/[^\d]/g, '').length < 6) err = 'Bitte geben Sie eine gültige Telefonnummer an.';
+      else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = 'Bitte prüfen Sie Ihre E-Mail-Adresse.';
+      else if (!consent) err = 'Bitte bestätigen Sie die Einwilligung zur Datenverarbeitung.';
+      if (err) { state.error = err; render(); return; }
+      var btn = form.querySelector('[type=submit]');
+      btn.disabled = true; btn.textContent = 'Wird gebucht …';
+      store.book({ date: state.slot.date, start: state.slot.start, name: name, phone: phone, email: email }).then(function (b) {
+        state.booking = b; state.step = 'done'; state.error = '';
+        remember(b.token);
+        render(); focusTop();
+      }).catch(function (ex) {
+        state.error = ex.code === 'taken' ? 'Dieses Zeitfenster wurde gerade vergeben. Bitte wählen Sie ein anderes.' : 'Das hat leider nicht geklappt. Bitte versuchen Sie es erneut.';
+        state.step = 'select'; state.slot = null;
+        loadSlots();
+      });
+    });
+    return form;
+  }
+
+  function viewDone() {
+    var b = state.booking;
+    var wrap = h('div', { class: 'rr-step rr-done' });
+    wrap.appendChild(h('span', { class: 'free-pill free-pill-block', text: 'Rückruf vereinbart' }));
+    wrap.appendChild(h('h3', { text: 'Wir rufen Sie am ' + longDate(b.date) + ' um ' + b.start + ' Uhr an.' }));
+    wrap.appendChild(h('dl', { class: 'rr-details' }, [
+      h('dt', { text: 'Name' }), h('dd', { text: b.name }),
+      h('dt', { text: 'Telefon' }), h('dd', { text: b.phone }),
+      h('dt', { text: 'Dauer' }), h('dd', { text: 'ca. 30 Minuten' })
+    ]));
+    wrap.appendChild(h('p', { class: 'rr-hint', text: b.email
+      ? 'Eine Bestätigung mit Link zum Verschieben oder Stornieren ist unterwegs an ' + b.email + '.'
+      : 'Halten Sie für das Gespräch gern eine Liste Ihrer Medikamente bereit.' }));
+    wrap.appendChild(h('div', { class: 'rr-actions' }, [
+      h('button', { type: 'button', class: 'btn btn-ghost', text: 'Termin verschieben', on: { click: function () {
+        state.rescheduling = true; state.step = 'select'; state.slot = null; state.error = ''; loadSlots();
+      } } }),
+      h('button', { type: 'button', class: 'rr-link rr-cancel', text: 'Rückruf stornieren', on: { click: doCancel } })
+    ]));
+    if (state.error) wrap.appendChild(h('p', { class: 'rr-error', role: 'alert', text: state.error }));
+    return wrap;
+  }
+
+  function viewCancelled() {
+    return h('div', { class: 'rr-step rr-done' }, [
+      h('h3', { text: 'Ihr Rückruf wurde storniert.' }),
+      h('p', { class: 'rr-hint', text: 'Das Zeitfenster ist wieder für andere frei. Sie können jederzeit einen neuen Rückruf vereinbaren.' }),
+      h('div', { class: 'rr-actions' }, [
+        h('button', { type: 'button', class: 'btn btn-primary', text: 'Neuen Rückruf vereinbaren', on: { click: function () {
+          state.step = 'select'; state.slot = null; state.booking = null; loadSlots();
+        } } })
+      ])
+    ]);
+  }
+
+  /* ---------- actions ---------- */
+  function doCancel() {
+    if (!state.booking) return;
+    store.cancel(state.booking.token).then(function () {
+      remember(null); state.step = 'cancelled'; render();
+    }).catch(function () { state.error = 'Die Stornierung hat nicht geklappt. Bitte rufen Sie uns an.'; render(); });
+  }
+  function doReschedule() {
+    store.reschedule(state.booking.token, state.slot).then(function (b) {
+      state.booking = b; state.rescheduling = false; state.step = 'done'; state.error = ''; render(); focusTop();
+    }).catch(function (ex) {
+      state.error = ex.code === 'taken' ? 'Dieses Zeitfenster wurde gerade vergeben. Bitte wählen Sie ein anderes.' : 'Das Verschieben hat nicht geklappt.';
+      state.slot = null; loadSlots();
+    });
+  }
+
+  function focusTop() {
+    var top = root.getBoundingClientRect().top + window.pageYOffset - 110;
+    if (top < window.pageYOffset) window.scrollTo({ top: top, behavior: 'smooth' });
+  }
+
+  function render() {
+    root.textContent = '';
+    root.appendChild(progress());
+    var view = state.step === 'form' ? viewForm()
+      : state.step === 'done' ? viewDone()
+      : state.step === 'cancelled' ? viewCancelled()
+      : viewSelect();
+    root.appendChild(view);
+  }
+
+  // Keep slots current when the other tab (admin) or another booking changes data.
+  document.addEventListener('rueckruf:changed', function () {
+    if (state.step === 'select') loadSlots();
+  });
+
+  // Returning visitor with an active booking sees it directly.
+  var t = remembered();
+  if (t) {
+    store.getBooking(t).then(function (b) {
+      if (b && b.status === 'gebucht') { state.booking = b; state.step = 'done'; state.loading = false; render(); }
+      else { remember(null); loadSlots(); }
+    });
+  } else {
+    loadSlots();
+  }
+})();

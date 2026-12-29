@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/rueckruf.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -83,7 +84,7 @@
       <a href="mailto:onko@sk-apotheken.de" class="header-phone header-mail" aria-label="E-Mail an onko@sk-apotheken.de" title="onko@sk-apotheken.de">
         <img class="icon-scribble icon-scribble-sm" src="assets/img/icons/mail.svg" alt="">
       </a>
-      <a href="tel:04215975680" class="btn btn-primary btn-small">Termin vereinbaren</a>
+      <a href="#rueckruf" class="btn btn-primary btn-small">Rückruf vereinbaren</a>
     </div>
     <button class="nav-toggle" id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -241,7 +242,7 @@
             <h3>Sie begleiten einen nahestehenden Menschen</h3>
             <p>Sie richten Tabletten oder behalten die Termine im Blick? Kommen Sie gern gemeinsam zur Beratung.</p>
             <div class="zg-actions">
-              <a href="tel:04215975680" class="btn btn-primary btn-small">Termin vereinbaren</a>
+              <a href="#rueckruf" class="btn btn-primary btn-small">Rückruf vereinbaren</a>
               <a href="mailto:onko@sk-apotheken.de" class="zg-mail">oder per E-Mail</a>
             </div>
           </div>
@@ -254,7 +255,7 @@
             <h3>Sie beginnen eine Krebstherapie mit Tabletten</h3>
             <p>Von Anfang an gut vorbereitet – wir klären, worauf es bei der Einnahme ankommt.</p>
             <div class="zg-actions">
-              <a href="tel:04215975680" class="btn btn-primary btn-small">Termin vereinbaren</a>
+              <a href="#rueckruf" class="btn btn-primary btn-small">Rückruf vereinbaren</a>
               <a href="mailto:onko@sk-apotheken.de" class="zg-mail">oder per E-Mail</a>
             </div>
           </div>
@@ -421,7 +422,7 @@
           </div>
 
           <div class="result-options">
-            <a href="tel:04215975680" class="btn btn-primary btn-large btn-block"><span>Termin per Telefon</span><span class="nowrap">0421 59 75 68 0</span></a>
+            <a href="#rueckruf" class="btn btn-primary btn-large btn-block"><span>Rückruf vereinbaren</span><span class="nowrap">Zeitfenster direkt wählen</span></a>
             <a href="mailto:onko@sk-apotheken.de" class="btn btn-ghost btn-large btn-block"><span>Termin per E-Mail</span><span class="nowrap">onko@sk-apotheken.de</span></a>
           </div>
         </div>
@@ -431,6 +432,18 @@
           <button type="button" class="check-back" id="check-back" hidden>← Zurück</button>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- RUECKRUF -->
+  <section class="section rueckruf-section" id="rueckruf">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Rückruf vereinbaren</p>
+        <h2>Wählen Sie, wann wir Sie anrufen dürfen</h2>
+        <p class="section-sub">In drei Schritten zum persönlichen Vorgespräch am Telefon – Sie wählen ein freies Zeitfenster, wir rufen Sie an.</p>
+      </div>
+      <div class="rr-widget" id="rueckruf-widget" aria-live="polite"></div>
     </div>
   </section>
 
@@ -570,5 +583,7 @@
 </footer>
 
 <script src="js/script.js"></script>
+<script src="js/rueckruf-store.js"></script>
+<script src="js/rueckruf.js"></script>
 </body>
 </html>
