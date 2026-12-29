@@ -35,9 +35,13 @@
     h('img', { src: 'assets/img/icons/telefon.svg', alt: '', class: 'rrq-toggle-icon' }), h('span', { text: 'Jetzt Termin zum Erstgespräch buchen' })
   ]);
   var body = h('div', { class: 'rrq-body' });
+  var TITLE_BOOK = 'Jetzt Termin zum Erstgespräch buchen';
+  var TITLE_DONE = 'Ihr Termin wurde verbindlich gebucht';
+  var title = h('strong', { text: TITLE_BOOK });
+  function setTitle(t) { title.textContent = t; panel.setAttribute('aria-label', t); }
   var panel = h('div', { class: 'rrq-panel', id: 'rrq-panel', role: 'dialog', 'aria-label': 'Jetzt Termin zum Erstgespräch buchen', hidden: true }, [
     h('div', { class: 'rrq-head' }, [
-      h('strong', { text: 'Jetzt Termin zum Erstgespräch buchen' }),
+      title,
       h('button', { type: 'button', class: 'rrq-close', 'aria-label': 'Schließen', text: '×', on: { click: function () { setOpen(false); } } })
     ]),
     body
@@ -69,6 +73,7 @@
   }
 
   function renderBooked() {
+    setTitle(TITLE_DONE);
     body.textContent = '';
     body.appendChild(h('span', { class: 'free-pill free-pill-block', text: 'Rückruf vereinbart' }));
     body.appendChild(h('p', { class: 'rrq-done', text: 'Wir rufen Sie am ' + dayName(booking.date) + ' um ' + booking.start + ' Uhr unter ' + booking.phone + ' an.' }));
@@ -76,6 +81,7 @@
   }
 
   function renderForm(slots, error) {
+    setTitle(TITLE_BOOK);
     body.textContent = '';
     if (!slots.length) {
       body.appendChild(h('p', { class: 'rr-hint', text: 'Aktuell sind keine Rückruf-Termine frei. Rufen Sie uns gern an: 0421 59 75 68 0 oder schreiben Sie an onko@sk-apotheken.de.' }));
