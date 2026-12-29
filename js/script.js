@@ -306,7 +306,7 @@
   /* ---------- Sticky mobile CTA ---------- */
   var stickyCta = document.getElementById('sticky-cta');
   if (stickyCta) {
-    var stickyLink = stickyCta.querySelector('a');
+    var stickyLinks = stickyCta.querySelectorAll('a');
     var heroEl = document.querySelector('.hero');
     // Hidden while the Anspruchscheck or Kontakt sections are on screen -
     // both already carry their own primary CTA, so a second one stacked
@@ -322,7 +322,7 @@
       var visible = pastHero && !targetVisible;
       stickyCta.classList.toggle('is-visible', visible);
       stickyCta.setAttribute('aria-hidden', String(!visible));
-      if (stickyLink) stickyLink.tabIndex = visible ? 0 : -1;
+      Array.prototype.forEach.call(stickyLinks, function (l) { l.tabIndex = visible ? 0 : -1; });
     };
 
     var stickyTicking = false;

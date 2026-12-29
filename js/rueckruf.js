@@ -187,6 +187,7 @@
       store.book({ date: state.slot.date, start: state.slot.start, name: name, phone: phone, email: email, consent: true, website: form.querySelector('#rr-website').value }).then(function (b) {
         state.booking = b; state.step = 'done'; state.error = '';
         remember(b.token);
+        document.dispatchEvent(new CustomEvent('rueckruf:booked', { detail: b }));
         render(); focusTop();
       }).catch(function (ex) {
         if (ex.code === 'taken') {
@@ -242,6 +243,7 @@
     if (!state.booking) return;
     store.cancel(state.booking.token).then(function () {
       remember(null); state.step = 'cancelled'; render();
+      document.dispatchEvent(new CustomEvent('rueckruf:cancelled'));
     }).catch(function () { state.error = 'Die Stornierung hat nicht geklappt. Bitte rufen Sie uns an.'; render(); });
   }
   function doReschedule() {
@@ -267,6 +269,12 @@
       : viewSelect();
     root.appendChild(view);
   }
+
+  // Booked in the quick panel -> show the confirmation here too
+  document.addEventListener('rueckruf:booked', function (e) {
+    if (state.booking && state.booking.token === e.detail.token) return;
+    state.booking = e.detail; state.step = 'done'; state.rescheduling = false; state.loading = false; render();
+  });
 
   // Keep slots current when the other tab (admin) or another booking changes data.
   document.addEventListener('rueckruf:changed', function () {

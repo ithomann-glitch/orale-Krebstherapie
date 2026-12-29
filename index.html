@@ -84,7 +84,7 @@
       <a href="mailto:onko@sk-apotheken.de" class="header-phone header-mail" aria-label="E-Mail an onko@sk-apotheken.de" title="onko@sk-apotheken.de">
         <img class="icon-scribble icon-scribble-sm" src="assets/img/icons/mail.svg" alt="">
       </a>
-      <a href="#rueckruf" class="btn btn-primary btn-small">Rückruf vereinbaren</a>
+      <a href="#rueckruf" class="btn btn-primary btn-small">Rückruf<span class="hide-xs"> vereinbaren</span></a>
     </div>
     <button class="nav-toggle" id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -93,7 +93,8 @@
 </header>
 
 <div class="sticky-cta" id="sticky-cta">
-  <a href="#anspruchscheck" class="btn btn-primary btn-block" tabindex="-1">Kostenfreie Beratung prüfen</a>
+  <a href="#anspruchscheck" class="btn btn-ghost" tabindex="-1">Anspruch prüfen</a>
+  <a href="#rueckruf" class="btn btn-primary" tabindex="-1" data-rr-quick-open>Rückruf vereinbaren</a>
 </div>
 
 <main id="top">
@@ -532,6 +533,11 @@
       <h2>Fragen zur Therapie? Wir sind für Sie da.</h2>
       <p>Für Patient:innen und Angehörige – persönlich und vertraulich. Termine und Fragen – telefonisch oder per E-Mail.</p>
       <div class="contact-grid">
+        <a href="#rueckruf" class="contact-card contact-card-rueckruf">
+          <img class="icon-scribble icon-scribble-md" src="assets/img/icons/stoppuhr.svg" alt="">
+          <h3>Rückruf vereinbaren</h3>
+          <p>Wunschtermin wählen –<br>wir rufen Sie an</p>
+        </a>
         <a href="tel:04215975680" class="contact-card">
           <img class="icon-scribble icon-scribble-md" src="assets/img/icons/telefon.svg" alt="">
           <h3>Telefonisch</h3>
@@ -585,5 +591,6 @@
 <script src="js/script.js"></script>
 <script src="js/rueckruf-store-api.js"></script>
 <script src="js/rueckruf.js"></script>
+<script src="js/rueckruf-quick.js"></script>
 </body>
 </html>

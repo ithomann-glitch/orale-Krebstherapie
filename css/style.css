@@ -261,9 +261,10 @@ img { max-width: 100%; display: block; }
   transition: transform .25s ease;
 }
 .sticky-cta.is-visible { transform: translateY(0); }
-.sticky-cta .btn { width: 100%; }
+.sticky-cta { gap: 10px; }
+.sticky-cta .btn { flex: 1 1 0; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 @media (max-width: 760px) {
-  .sticky-cta { display: block; }
+  .sticky-cta { display: flex; }
 }
 
 /* ---------- Section basics ---------- */
@@ -794,9 +795,9 @@ img { max-width: 100%; display: block; }
 .final-cta p { color: var(--heading); font-size: 1.05rem; }
 .contact-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
-  max-width: 780px;
+  max-width: 1040px;
   margin: 28px auto 0;
 }
 .contact-card {
