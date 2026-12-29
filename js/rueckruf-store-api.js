@@ -28,6 +28,7 @@
 
   window.RueckrufStore = {
     SLOT_MINUTES: SLOT_MINUTES,
+    LATEST_END: '17:00',
     isDemo: false,
     format: fmt,
     parseDate: parseDate,

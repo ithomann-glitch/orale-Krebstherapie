@@ -122,6 +122,8 @@ function clean_blocks($blocks): array
     $out = [];
     foreach ((array) $blocks as $b) {
         $s = (string) ($b['start'] ?? ''); $e = (string) ($b['end'] ?? '');
+        $latest = (string) (cfg('latest_end') ?: '23:59');
+        if (valid_time($e) && to_min($e) > to_min($latest)) $e = $latest;   // never later than e.g. 17:00
         if (valid_time($s) && valid_time($e) && to_min($e) - to_min($s) >= $slot) $out[] = ['start' => $s, 'end' => $e];
     }
     usort($out, fn($a, $b) => to_min($a['start']) <=> to_min($b['start']));
@@ -131,9 +133,10 @@ function clean_blocks($blocks): array
 function slots_for(string $date): array
 {
     $slot = (int) cfg('slot_minutes');
+    $latest = to_min((string) (cfg('latest_end') ?: '23:59'));
     $out = [];
     foreach (blocks_for($date) as $b) {
-        for ($m = to_min($b['start']); $m + $slot <= to_min($b['end']); $m += $slot) {
+        for ($m = to_min($b['start']); $m + $slot <= min(to_min($b['end']), $latest); $m += $slot) {
             $out[to_time($m)] = ['date' => $date, 'start' => to_time($m), 'end' => to_time($m + $slot)];
         }
     }

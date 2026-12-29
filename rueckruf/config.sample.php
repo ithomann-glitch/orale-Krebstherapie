@@ -44,6 +44,7 @@ return [
     'slot_minutes' => 30,           // Dauer eines Rückruf-Zeitfensters
     'horizon_days' => 21,           // so weit im Voraus buchbar / planbar
     'lead_minutes' => 120,          // frühestens so viele Minuten vor dem Termin buchbar
+    'latest_end' => '17:00',        // kein Rückruf-Zeitfenster endet später als diese Uhrzeit
 
     // Automatische Erinnerungen
     'remind_staff_minutes' => 15,   // E-Mail ans Team X Minuten vor jedem Rückruf (0 = aus)

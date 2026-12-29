@@ -33,6 +33,8 @@
   // pixel-accurate to the section it points at.
   document.querySelectorAll('a[href^="#"]').forEach(function (link) {
     link.addEventListener('click', function (e) {
+      // links that open the quick callback panel instead of scrolling
+      if (link.hasAttribute('data-rr-quick-open') && window.innerWidth <= 760) return;
       var id = link.getAttribute('href').slice(1);
       if (!id) return;
       var target = document.getElementById(id);

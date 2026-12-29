@@ -28,6 +28,7 @@
 
   var KEY = 'skRueckrufDemo_v1';
   var SLOT_MINUTES = 30;       // length of one callback slot
+  var LATEST_END = '17:00';    // no callback ends later than this
   var HORIZON_DAYS = 21;       // availability is planned three weeks ahead
   var LEAD_MINUTES = 60;       // slots closer than this to "now" are not offered
   var REMIND_DAYS_BEFORE_END = 5;
@@ -92,7 +93,7 @@
     var blocks = d.availability[date] || [];
     var out = [];
     blocks.forEach(function (b) {
-      for (var m = toMin(b.start); m + SLOT_MINUTES <= toMin(b.end); m += SLOT_MINUTES) {
+      for (var m = toMin(b.start); m + SLOT_MINUTES <= Math.min(toMin(b.end), toMin(LATEST_END)); m += SLOT_MINUTES) {
         out.push({ date: date, start: toTime(m), end: toTime(m + SLOT_MINUTES) });
       }
     });
@@ -133,6 +134,7 @@
   /* ---------- public API ---------- */
   var api = {
     SLOT_MINUTES: SLOT_MINUTES,
+    LATEST_END: LATEST_END,
     isDemo: true,
     format: fmt,
     parseDate: parseDate,
@@ -224,6 +226,7 @@
       setBlocks: function (date, blocks) {
         return later(function () {
           var d = data();
+          blocks.forEach(function (b) { if (b.end && toMin(b.end) > toMin(LATEST_END)) b.end = LATEST_END; });
           var clean = blocks.filter(function (b) { return b.start && b.end && toMin(b.end) - toMin(b.start) >= SLOT_MINUTES; })
             .sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
           if (clean.length) d.availability[date] = clean; else delete d.availability[date];

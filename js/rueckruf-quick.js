@@ -30,6 +30,7 @@
 
   var open = false;
   var booking = null;
+  var picked = { day: null, slot: null };   // keeps the choice across re-renders
 
   var toggle = h('button', { type: 'button', class: 'rrq-toggle', 'aria-expanded': 'false', 'aria-controls': 'rrq-panel' }, [
     h('img', { src: 'assets/img/icons/telefon.svg', alt: '', class: 'rrq-toggle-icon' }), h('span', { text: 'Rückruf vereinbaren' })
@@ -53,7 +54,7 @@
     root.classList.toggle('is-open', v);
     document.documentElement.classList.toggle('rrq-sheet-open', v);
     toggle.setAttribute('aria-expanded', String(v));
-    if (v) { render(); var f = panel.querySelector('select, input, button.btn'); if (f) setTimeout(function () { f.focus(); }, 50); }
+    if (v) { render(); var f = panel.querySelector('.rrq-close'); if (f) setTimeout(function () { f.focus(); }, 50); }
     else toggle.focus({ preventScroll: true });
   }
   toggle.addEventListener('click', function () { setOpen(!open); });
@@ -81,14 +82,31 @@
       body.appendChild(h('p', { class: 'rr-hint', text: 'Aktuell sind keine Rückruf-Termine frei. Rufen Sie uns gern an: 0421 59 75 68 0 oder schreiben Sie an onko@sk-apotheken.de.' }));
       return;
     }
-    var select = h('select', { id: 'rrq-slot', required: true });
-    var group = null, lastDate = null;
-    slots.slice(0, 60).forEach(function (s) {
-      if (s.date !== lastDate) { group = h('optgroup', { label: dayName(s.date) }); select.appendChild(group); lastDate = s.date; }
-      group.appendChild(h('option', { value: s.date + '|' + s.start, text: dayName(s.date).split(',')[0] + ', ' + s.start + ' Uhr' }));
-    });
+    var pick = { day: picked.day, slot: picked.slot };
+    if (pick.slot && !slots.some(function (x) { return x.date + '|' + x.start === pick.slot; })) pick.slot = null;
+    var timeBox = h('div', { class: 'rrq-times' });
+    var hidden = h('input', { type: 'hidden', id: 'rrq-slot', value: pick.slot || '' });
+    function drawTimes() {
+      timeBox.textContent = '';
+      if (!pick.day) { timeBox.appendChild(h('p', { class: 'rr-hint rr-pick-hint', text: 'Tag anklicken – danach Uhrzeit wählen.' })); return; }
+      timeBox.appendChild(h('p', { class: 'rr-label', text: dayName(pick.day) }));
+      timeBox.appendChild(h('div', { class: 'rr-slots rrq-slots' }, slots.filter(function (x) { return x.date === pick.day; }).map(function (x) {
+        var v = x.date + '|' + x.start;
+        return h('button', { type: 'button', class: 'rr-slot' + (pick.slot === v ? ' is-selected' : ''), 'aria-pressed': String(pick.slot === v), text: x.start, on: { click: function () {
+          pick.slot = v; picked.slot = v; hidden.value = v; drawTimes();
+        } } });
+      })));
+    }
+    var cal = h('div');
+    function drawCal() {
+      cal.textContent = '';
+      cal.appendChild(window.RueckrufCalendar(slots, pick.day, function (d) {
+        pick.day = d; picked.day = d; pick.slot = null; picked.slot = null; hidden.value = ''; drawCal(); drawTimes();
+      }));
+    }
+    drawCal(); drawTimes();
     var form = h('form', { class: 'rrq-form', novalidate: true }, [
-      h('div', { class: 'rr-field' }, [h('label', { for: 'rrq-slot', text: 'Wunschtermin (ca. 30 Min.)' }), select]),
+      h('p', { class: 'rr-label rrq-label', text: 'Wunschtermin (ca. 30 Min.)' }), cal, timeBox, hidden,
       h('div', { class: 'rr-field' }, [h('label', { for: 'rrq-name', text: 'Name' }), h('input', { id: 'rrq-name', type: 'text', autocomplete: 'name', required: true })]),
       h('div', { class: 'rr-field' }, [h('label', { for: 'rrq-phone', text: 'Telefonnummer' }), h('input', { id: 'rrq-phone', type: 'tel', inputmode: 'tel', autocomplete: 'tel', required: true })]),
       h('div', { class: 'rr-hp', 'aria-hidden': 'true' }, [h('input', { id: 'rrq-website', type: 'text', tabindex: '-1', autocomplete: 'off' })]),
@@ -99,10 +117,11 @@
     ]);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var v = select.value.split('|');
+      var v = hidden.value.split('|');
       var name = form.querySelector('#rrq-name').value.trim();
       var phone = form.querySelector('#rrq-phone').value.trim();
-      var err = name.length < 2 ? 'Bitte geben Sie Ihren Namen an.'
+      var err = !hidden.value ? 'Bitte wählen Sie einen Tag und eine Uhrzeit.'
+        : name.length < 2 ? 'Bitte geben Sie Ihren Namen an.'
         : phone.replace(/[^\d]/g, '').length < 6 ? 'Bitte geben Sie eine gültige Telefonnummer an.'
         : !form.querySelector('#rrq-consent').checked ? 'Bitte bestätigen Sie die Einwilligung.' : '';
       if (err) { keep(form); renderForm(slots, err); restore(); return; }
@@ -129,14 +148,13 @@
   var saved = null;
   function keep(form) {
     saved = { name: form.querySelector('#rrq-name').value, phone: form.querySelector('#rrq-phone').value,
-      consent: form.querySelector('#rrq-consent').checked, slot: form.querySelector('#rrq-slot').value };
+      consent: form.querySelector('#rrq-consent').checked };
   }
   function restore() {
     if (!saved) return;
     var f = body.querySelector('form'); if (!f) return;
     f.querySelector('#rrq-name').value = saved.name; f.querySelector('#rrq-phone').value = saved.phone;
     f.querySelector('#rrq-consent').checked = saved.consent;
-    if (f.querySelector('option[value="' + saved.slot + '"]')) f.querySelector('#rrq-slot').value = saved.slot;
     saved = null;
   }
 

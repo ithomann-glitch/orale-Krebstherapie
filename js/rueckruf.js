@@ -63,7 +63,7 @@
       state.slots = slots;
       state.loading = false;
       var days = uniqueDays();
-      if (!state.day || days.indexOf(state.day) === -1) state.day = days[0] || null;
+      if (state.day && days.indexOf(state.day) === -1) state.day = null;
       if (state.slot && !slots.some(function (s) { return s.date === state.slot.date && s.start === state.slot.start; })) state.slot = null;
       render();
     });
@@ -101,24 +101,23 @@
     }
 
     wrap.appendChild(h('p', { class: 'rr-label', text: '1. Tag wählen' }));
-    wrap.appendChild(h('div', { class: 'rr-days', role: 'listbox', 'aria-label': 'Verfügbare Tage' }, days.map(function (date) {
-      var l = dayLabel(date);
-      var count = state.slots.filter(function (s) { return s.date === date; }).length;
-      return h('button', {
-        type: 'button', class: 'rr-day' + (date === state.day ? ' is-selected' : ''), role: 'option',
-        'aria-selected': String(date === state.day),
-        on: { click: function () { state.day = date; state.slot = null; render(); } }
-      }, [h('span', { class: 'rr-day-wd', text: l.wd }), h('span', { class: 'rr-day-dm', text: l.dm }), h('span', { class: 'rr-day-count', text: count + ' frei' })]);
-    })));
+    wrap.appendChild(window.RueckrufCalendar(state.slots, state.day, function (date) {
+      state.day = date; state.slot = null; render();
+      var t = root.querySelector('.rr-slots'); if (t && t.scrollIntoView && window.innerWidth < 761) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
 
-    wrap.appendChild(h('p', { class: 'rr-label', text: '2. Uhrzeit wählen · ' + longDate(state.day) }));
-    wrap.appendChild(h('div', { class: 'rr-slots' }, state.slots.filter(function (s) { return s.date === state.day; }).map(function (s) {
-      var sel = state.slot && state.slot.date === s.date && state.slot.start === s.start;
-      return h('button', {
-        type: 'button', class: 'rr-slot' + (sel ? ' is-selected' : ''), 'aria-pressed': String(!!sel),
-        on: { click: function () { state.slot = s; render(); } }
-      }, [s.start + ' Uhr']);
-    })));
+    if (state.day) {
+      wrap.appendChild(h('p', { class: 'rr-label', text: '2. Uhrzeit wählen · ' + longDate(state.day) }));
+      wrap.appendChild(h('div', { class: 'rr-slots' }, state.slots.filter(function (s) { return s.date === state.day; }).map(function (s) {
+        var sel = state.slot && state.slot.date === s.date && state.slot.start === s.start;
+        return h('button', {
+          type: 'button', class: 'rr-slot' + (sel ? ' is-selected' : ''), 'aria-pressed': String(!!sel),
+          on: { click: function () { state.slot = s; render(); } }
+        }, [s.start + ' Uhr']);
+      })));
+    } else {
+      wrap.appendChild(h('p', { class: 'rr-hint rr-pick-hint', text: 'Bitte wählen Sie zuerst einen Tag im Kalender – danach sehen Sie die freien Uhrzeiten.' }));
+    }
 
     var actions = h('div', { class: 'rr-actions' });
     if (state.rescheduling) {

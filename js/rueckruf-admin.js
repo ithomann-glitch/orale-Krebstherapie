@@ -101,8 +101,11 @@
     var wrap = h('div', { class: 'pattern-blocks' });
     blocks.forEach(function (b, i) {
       var from = h('input', { type: 'time', step: 1800, value: b.start, 'aria-label': 'von' });
-      var to = h('input', { type: 'time', step: 1800, value: b.end, 'aria-label': 'bis' });
-      function upd() { b.start = from.value; b.end = to.value; onChange(false); }
+      var to = h('input', { type: 'time', step: 1800, value: b.end, max: store.LATEST_END, 'aria-label': 'bis' });
+      function upd() {
+        if (store.LATEST_END && to.value > store.LATEST_END) to.value = store.LATEST_END;
+        b.start = from.value; b.end = to.value; onChange(false);
+      }
       from.addEventListener('change', upd); to.addEventListener('change', upd);
       wrap.appendChild(h('span', { class: 'time-block' }, [from, '–', to,
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Zeitblock entfernen', text: '×', on: { click: function () { blocks.splice(i, 1); onChange(true); } } })
@@ -110,7 +113,7 @@
     });
     wrap.appendChild(h('button', { type: 'button', class: 'add-btn', text: '+ Zeitblock', on: { click: function () {
       var last = blocks[blocks.length - 1];
-      blocks.push(last ? { start: last.end, end: last.end.replace(/^(\d\d)/, function (m) { return ('0' + Math.min(+m + 2, 22)).slice(-2); }) } : { start: '09:00', end: '12:00' });
+      blocks.push(last ? { start: last.end, end: last.end.replace(/^(\d\d)/, function (m) { return ('0' + Math.min(+m + 2, 17)).slice(-2); }) } : { start: '09:00', end: '12:00' });
       onChange(true);
     } } }));
     return wrap;
@@ -121,7 +124,7 @@
     for (var i = 0; i < 21; i++) {
       var wd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i).getDay();
       (p[wd] || []).forEach(function (b) {
-        if (b.start && b.end) total += Math.max(0, Math.floor((minutes(b.end) - minutes(b.start)) / store.SLOT_MINUTES));
+        if (b.start && b.end) total += Math.max(0, Math.floor((Math.min(minutes(b.end), minutes(store.LATEST_END || '23:59')) - minutes(b.start)) / store.SLOT_MINUTES));
       });
     }
     return total;
@@ -130,7 +133,7 @@
   function patternCard() {
     var card = h('section', { class: 'admin-card' }, [
       h('h2', { text: 'Verfügbarkeiten für die nächsten 21 Tage' }),
-      h('p', { text: 'Tragen Sie Ihre üblichen Zeitblöcke ein. Daraus entstehen automatisch buchbare Rückruf-Zeitfenster à 30 Minuten.' })
+      h('p', { text: 'Tragen Sie Ihre üblichen Zeitblöcke ein. Daraus entstehen automatisch buchbare Rückruf-Zeitfenster à 30 Minuten – jeweils bis spätestens 17:00 Uhr.' })
     ]);
     var rows = h('div');
     var countEl = h('small');
