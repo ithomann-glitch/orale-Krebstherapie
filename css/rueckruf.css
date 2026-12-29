@@ -176,3 +176,8 @@
   .bookings tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; border-bottom: 1px solid #eef0ea; }
   .bookings td { border: none; padding: 2px 0; }
 }
+
+/* honeypot field: hidden from people, visible to naive bots */
+.rr-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.rr-form { position: relative; }
+.admin-card .rr-field input[readonly] { font-size: .8rem; color: var(--schiefer); background: var(--morgentau); }

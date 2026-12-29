@@ -1,0 +1,5 @@
+# Only the three entry points are reachable from the web.
+<FilesMatch "^(lib\.php|config\.php|config\.sample\.php|README\.md)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

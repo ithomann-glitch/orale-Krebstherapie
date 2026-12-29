@@ -133,6 +133,7 @@
   /* ---------- public API ---------- */
   var api = {
     SLOT_MINUTES: SLOT_MINUTES,
+    isDemo: true,
     format: fmt,
     parseDate: parseDate,
 
@@ -194,6 +195,16 @@
     },
 
     admin: {
+      login: function (pw) {
+        return later(function () {
+          var ok = pw === 'sk-demo';
+          try { if (ok) sessionStorage.setItem('skRueckrufAdmin', '1'); } catch (e) {}
+          return ok;
+        });
+      },
+      logout: function () { return later(function () { try { sessionStorage.removeItem('skRueckrufAdmin'); } catch (e) {} }); },
+      me: function () { return later(function () { try { return sessionStorage.getItem('skRueckrufAdmin') === '1'; } catch (e) { return false; } }); },
+      cancel: function (t) { return api.cancel(t); },
       getDays: function () {
         return later(function () {
           var d = data(); var out = [];

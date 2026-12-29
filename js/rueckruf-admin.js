@@ -11,8 +11,6 @@
   var app = document.getElementById('admin-app');
   if (!store || !app) return;
 
-  var DEMO_PASSWORD = 'sk-demo';
-  var SESSION = 'skRueckrufAdmin';
   var WEEKDAYS = [[1, 'Montag'], [2, 'Dienstag'], [3, 'Mittwoch'], [4, 'Donnerstag'], [5, 'Freitag'], [6, 'Samstag']];
   var pattern = null;   // { weekday: [{start,end}] } being edited
 
@@ -27,8 +25,7 @@
     (children || []).forEach(function (c) { if (c) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return el;
   }
-  function loggedIn() { try { return sessionStorage.getItem(SESSION) === '1'; } catch (e) { return false; } }
-  function setLoggedIn(v) { try { if (v) sessionStorage.setItem(SESSION, '1'); else sessionStorage.removeItem(SESSION); } catch (e) {} }
+  var active = false;   // logged in and dashboard shown
   function dateLabel(date) {
     var d = store.parseDate(date);
     return { wd: d.toLocaleDateString('de-DE', { weekday: 'long' }), dm: d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) };
@@ -41,15 +38,18 @@
     var form = h('form', { class: 'admin-card admin-login' }, [
       h('h2', { text: 'Anmeldung Rückruf-Verwaltung' }),
       h('p', { text: 'Bitte melden Sie sich an, um Ihre Verfügbarkeiten und gebuchten Rückrufe zu verwalten.' }),
-      h('div', { class: 'demo-note', text: 'Vorschau: Das Passwort lautet „sk-demo“. Im Live-Betrieb erfolgt die Anmeldung über das Buchungssystem (mit Zwei-Faktor-Anmeldung).' }),
+      store.isDemo ? h('div', { class: 'demo-note', text: 'Vorschau mit Demo-Daten: Das Passwort lautet „sk-demo“.' }) : null,
       h('div', { class: 'rr-field' }, [h('label', { for: 'pw', text: 'Passwort' }), h('input', { id: 'pw', type: 'password', autocomplete: 'current-password', required: true })]),
       error ? h('p', { class: 'rr-error', role: 'alert', text: error }) : null,
       h('button', { type: 'submit', class: 'btn btn-primary btn-block', text: 'Anmelden' })
     ]);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (form.querySelector('#pw').value === DEMO_PASSWORD) { setLoggedIn(true); renderDashboard(); }
-      else renderLogin('Das Passwort ist nicht korrekt.');
+      var btn = form.querySelector('[type=submit]');
+      btn.disabled = true;
+      store.admin.login(form.querySelector('#pw').value).then(function (ok) {
+        if (ok) renderDashboard(); else renderLogin('Das Passwort ist nicht korrekt.');
+      }, function () { renderLogin('Zu viele Versuche. Bitte warten Sie 15 Minuten.'); });
     });
     app.appendChild(form);
     form.querySelector('#pw').focus();
@@ -59,13 +59,18 @@
   function renderDashboard() {
     Promise.all([store.admin.status(), store.admin.getDays(), store.admin.listBookings(), store.admin.getLog()]).then(function (r) {
       var status = r[0], days = r[1], bookings = r[2], log = r[3];
+      active = true;
       if (!pattern) pattern = derivePattern(days);
       app.textContent = '';
       app.appendChild(banner(status));
       var grid = h('div', { class: 'admin-grid' });
       grid.appendChild(h('div', {}, [patternCard(), daysCard(days)]));
-      grid.appendChild(h('div', {}, [bookingsCard(bookings), logCard(log)]));
+      grid.appendChild(h('div', {}, [bookingsCard(bookings), status.calendarUrl ? calendarCard(status.calendarUrl) : null, logCard(log)]));
       app.appendChild(grid);
+    }, function (e) {
+      active = false;
+      if (e && e.status === 401) renderLogin('Bitte melden Sie sich erneut an.');
+      else renderLogin('Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.');
     });
   }
 
@@ -78,7 +83,7 @@
         : 'Verfügbarkeiten eingetragen bis ' + dateLabel(status.plannedUntil).dm + '. Sie werden ' + status.remindBefore + ' Tage vorher per E-Mail erinnert, neue einzutragen.';
     return h('div', { class: 'admin-banner ' + (due || !status.plannedUntil ? 'is-due' : 'is-ok') }, [
       h('span', { text: text }),
-      h('button', { type: 'button', class: 'rr-link', text: 'Abmelden', on: { click: function () { setLoggedIn(false); renderLogin(); } } })
+      h('button', { type: 'button', class: 'rr-link', text: 'Abmelden', on: { click: function () { active = false; store.admin.logout().then(function () { renderLogin(); }); } } })
     ]);
   }
 
@@ -190,7 +195,7 @@
         h('td', {}, [b.name, h('br'), h('a', { href: 'tel:' + b.phone.replace(/[^\d+]/g, ''), text: b.phone })]),
         h('td', {}, [h('span', { class: 'status status-' + b.status, text: b.status })]),
         h('td', {}, [b.status === 'gebucht' ? h('button', { type: 'button', class: 'rr-link', text: 'Stornieren', on: { click: function () {
-          store.cancel(b.token).then(renderDashboard);
+          if (window.confirm('Rückruf mit ' + b.name + ' wirklich stornieren? Die Person wird per E-Mail informiert, falls sie eine Adresse angegeben hat.')) store.admin.cancel(b.token).then(renderDashboard);
         } } }) : null])
       ]));
     });
@@ -204,18 +209,31 @@
   function logCard(log) {
     return h('section', { class: 'admin-card' }, [
       h('h2', { text: 'Automatische Benachrichtigungen' }),
-      h('p', { text: 'Vorschau: Diese Nachrichten verschickt das System im Live-Betrieb automatisch.' }),
+      h('p', { text: store.isDemo ? 'Vorschau: Diese Nachrichten verschickt das System im Live-Betrieb automatisch.' : 'Was das System zuletzt automatisch erledigt hat.' }),
       h('ul', { class: 'log' }, log.map(function (e) {
         var t = new Date(e.at);
         return h('li', {}, [h('time', { text: t.toLocaleDateString('de-DE') + ', ' + t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) }), e.text]);
       })),
-      h('div', { class: 'pattern-foot' }, [
+      store.admin.reset ? h('div', { class: 'pattern-foot' }, [
         h('button', { type: 'button', class: 'rr-link', text: 'Demo zurücksetzen', on: { click: function () { pattern = null; store.admin.reset().then(renderDashboard); } } })
-      ])
+      ]) : null
     ]);
   }
 
-  document.addEventListener('rueckruf:changed', function () { if (loggedIn()) renderDashboard(); });
+  function calendarCard(url) {
+    var input = h('input', { type: 'text', readonly: true, value: url, 'aria-label': 'Kalender-Adresse', on: { focus: function (e) { e.target.select(); } } });
+    return h('section', { class: 'admin-card' }, [
+      h('h2', { text: 'Kalender abonnieren' }),
+      h('p', { text: 'Einmal in Outlook, Google Kalender oder am iPhone als Kalender-Abo hinzufügen – danach erscheinen alle Rückrufe automatisch mit Name und Telefonnummer. Adresse vertraulich behandeln.' }),
+      h('div', { class: 'rr-field' }, [input]),
+      h('button', { type: 'button', class: 'btn btn-ghost', text: 'Adresse kopieren', on: { click: function (e) {
+        input.select();
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { e.target.textContent = 'Kopiert'; }, function () { document.execCommand('copy'); e.target.textContent = 'Kopiert'; });
+      } } })
+    ]);
+  }
 
-  if (loggedIn()) renderDashboard(); else renderLogin();
+  document.addEventListener('rueckruf:changed', function () { if (active) renderDashboard(); });
+
+  store.admin.me().then(function (ok) { if (ok) renderDashboard(); else renderLogin(); });
 })();

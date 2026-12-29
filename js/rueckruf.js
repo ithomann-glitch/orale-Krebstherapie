@@ -12,6 +12,13 @@
   if (!root || !store) return;
 
   var MINE = 'skRueckrufMine';
+  var ERRORS = {
+    'invalid-name': 'Bitte geben Sie Ihren Namen an.',
+    'invalid-phone': 'Bitte geben Sie eine gültige Telefonnummer an.',
+    'invalid-email': 'Bitte prüfen Sie Ihre E-Mail-Adresse.',
+    'consent': 'Bitte bestätigen Sie die Einwilligung zur Datenverarbeitung.',
+    'too-many': 'Von diesem Anschluss wurden gerade mehrere Rückrufe gebucht. Bitte rufen Sie uns direkt an: 0421 59 75 68 0.'
+  };
   var state = {
     step: 'select',          // select | form | done | cancelled
     slots: [],
@@ -150,6 +157,8 @@
     form.appendChild(field('rr-name', 'Name', 'text', true, 'name'));
     form.appendChild(field('rr-phone', 'Telefonnummer', 'tel', true, 'tel', 'Unter dieser Nummer rufen wir Sie zum gewählten Zeitpunkt an.'));
     form.appendChild(field('rr-email', 'E-Mail', 'email', false, 'email', 'Für Ihre Bestätigung und den Link zum Verschieben oder Stornieren.'));
+    // honeypot against bots: invisible for people
+    form.appendChild(h('div', { class: 'rr-hp', 'aria-hidden': 'true' }, [h('label', { for: 'rr-website', text: 'Website' }), h('input', { id: 'rr-website', type: 'text', tabindex: '-1', autocomplete: 'off' })]));
     form.appendChild(h('label', { class: 'rr-consent' }, [
       h('input', { type: 'checkbox', id: 'rr-consent', required: true }),
       h('span', { text: 'Ich willige ein, dass die sk-Apotheken meine Angaben zur Vereinbarung und Durchführung des Rückrufs verarbeiten. Details in der Datenschutzerklärung. *' })
@@ -175,14 +184,19 @@
       if (err) { state.error = err; render(); return; }
       var btn = form.querySelector('[type=submit]');
       btn.disabled = true; btn.textContent = 'Wird gebucht …';
-      store.book({ date: state.slot.date, start: state.slot.start, name: name, phone: phone, email: email }).then(function (b) {
+      store.book({ date: state.slot.date, start: state.slot.start, name: name, phone: phone, email: email, consent: true, website: form.querySelector('#rr-website').value }).then(function (b) {
         state.booking = b; state.step = 'done'; state.error = '';
         remember(b.token);
         render(); focusTop();
       }).catch(function (ex) {
-        state.error = ex.code === 'taken' ? 'Dieses Zeitfenster wurde gerade vergeben. Bitte wählen Sie ein anderes.' : 'Das hat leider nicht geklappt. Bitte versuchen Sie es erneut.';
-        state.step = 'select'; state.slot = null;
-        loadSlots();
+        if (ex.code === 'taken') {
+          state.error = 'Dieses Zeitfenster wurde gerade vergeben. Bitte wählen Sie ein anderes.';
+          state.step = 'select'; state.slot = null;
+          loadSlots();
+          return;
+        }
+        state.error = ERRORS[ex.code] || 'Das hat leider nicht geklappt. Bitte versuchen Sie es erneut oder rufen Sie uns an: 0421 59 75 68 0.';
+        render();
       });
     });
     return form;
@@ -260,10 +274,12 @@
   });
 
   // Returning visitor with an active booking sees it directly.
-  var t = remembered();
+  // Link from the confirmation e-mail: ?rueckruf=<token>
+  var fromLink = (location.search.match(/[?&]rueckruf=([a-z0-9]+)/i) || [])[1];
+  var t = fromLink || remembered();
   if (t) {
     store.getBooking(t).then(function (b) {
-      if (b && b.status === 'gebucht') { state.booking = b; state.step = 'done'; state.loading = false; render(); }
+      if (b && b.status === 'gebucht') { remember(b.token); state.booking = b; state.step = 'done'; state.loading = false; render(); }
       else { remember(null); loadSlots(); }
     });
   } else {
