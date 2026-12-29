@@ -158,10 +158,10 @@
     form.appendChild(field('rr-email', 'E-Mail', 'email', false, 'email', 'Für Ihre Bestätigung und den Link zum Verschieben oder Stornieren.'));
     // honeypot against bots: invisible for people
     form.appendChild(h('div', { class: 'rr-hp', 'aria-hidden': 'true' }, [h('label', { for: 'rr-website', text: 'Website' }), h('input', { id: 'rr-website', type: 'text', tabindex: '-1', autocomplete: 'off' })]));
-    form.appendChild(h('label', { class: 'rr-consent' }, [
+    form.appendChild(h('div', { class: 'rr-consent-box' }, [h('label', { class: 'rr-consent' }, [
       h('input', { type: 'checkbox', id: 'rr-consent', required: true }),
       h('span', { text: 'Ich willige ein, dass die sk-Apotheken meine Angaben zur Vereinbarung und Durchführung des Rückrufs verarbeiten. Details in der Datenschutzerklärung. *' })
-    ]));
+    ])]));
 
     form.appendChild(h('div', { class: 'rr-actions' }, [
       h('button', { type: 'button', class: 'btn btn-ghost', text: 'Zurück', on: { click: function () { state.step = 'select'; render(); } } }),
@@ -175,12 +175,13 @@
       var phone = form.querySelector('#rr-phone').value.trim();
       var email = form.querySelector('#rr-email').value.trim();
       var consent = form.querySelector('#rr-consent').checked;
-      var err = '';
-      if (name.length < 2) err = 'Bitte geben Sie Ihren Namen an.';
-      else if (phone.replace(/[^\d]/g, '').length < 6) err = 'Bitte geben Sie eine gültige Telefonnummer an.';
-      else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = 'Bitte prüfen Sie Ihre E-Mail-Adresse.';
-      else if (!consent) err = 'Bitte bestätigen Sie die Einwilligung zur Datenverarbeitung.';
-      if (err) { state.error = err; render(); return; }
+      var V = window.RueckrufForm;
+      // problems are marked right at the field – nothing typed gets lost
+      if (name.length < 2) return V.invalid(form, form.querySelector('#rr-name'), 'Bitte geben Sie Ihren Namen an.');
+      if (phone.replace(/[^\d]/g, '').length < 6) return V.invalid(form, form.querySelector('#rr-phone'), 'Bitte geben Sie eine gültige Telefonnummer an.');
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return V.invalid(form, form.querySelector('#rr-email'), 'Bitte prüfen Sie Ihre E-Mail-Adresse.');
+      if (!consent) return V.invalid(form, form.querySelector('#rr-consent'), 'Bitte bestätigen Sie noch die Einwilligung zum Datenschutz – erst dann können wir Ihre Anfrage absenden.');
+      V.clear(form); state.error = '';
       var btn = form.querySelector('[type=submit]');
       btn.disabled = true; btn.textContent = 'Wird gebucht …';
       store.book({ date: state.slot.date, start: state.slot.start, name: name, phone: phone, email: email, consent: true, website: form.querySelector('#rr-website').value }).then(function (b) {
@@ -195,8 +196,8 @@
           loadSlots();
           return;
         }
-        state.error = ERRORS[ex.code] || 'Das hat leider nicht geklappt. Bitte versuchen Sie es erneut oder rufen Sie uns an: 0421 59 75 68 0.';
-        render();
+        btn.disabled = false; btn.textContent = 'Rückruf verbindlich vereinbaren';
+        window.RueckrufForm.message(form, ERRORS[ex.code] || 'Das hat leider nicht geklappt. Bitte versuchen Sie es erneut oder rufen Sie uns an: 0421 59 75 68 0.', form.querySelector('.rr-actions'));
       });
     });
     return form;

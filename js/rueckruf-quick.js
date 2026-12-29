@@ -94,6 +94,7 @@
         var v = x.date + '|' + x.start;
         return h('button', { type: 'button', class: 'rr-slot' + (pick.slot === v ? ' is-selected' : ''), 'aria-pressed': String(pick.slot === v), text: x.start, on: { click: function () {
           pick.slot = v; picked.slot = v; hidden.value = v; drawTimes();
+          var g = body.querySelector('.rr-form-error'); if (g) g.parentNode.removeChild(g);
         } } });
       })));
     }
@@ -110,7 +111,7 @@
       h('div', { class: 'rr-field' }, [h('label', { for: 'rrq-name', text: 'Name' }), h('input', { id: 'rrq-name', type: 'text', autocomplete: 'name', required: true })]),
       h('div', { class: 'rr-field' }, [h('label', { for: 'rrq-phone', text: 'Telefonnummer' }), h('input', { id: 'rrq-phone', type: 'tel', inputmode: 'tel', autocomplete: 'tel', required: true })]),
       h('div', { class: 'rr-hp', 'aria-hidden': 'true' }, [h('input', { id: 'rrq-website', type: 'text', tabindex: '-1', autocomplete: 'off' })]),
-      h('label', { class: 'rr-consent' }, [h('input', { type: 'checkbox', id: 'rrq-consent' }), h('span', { text: 'Ich willige in die Verarbeitung meiner Angaben für den Rückruf ein (Datenschutzerklärung).' })]),
+      h('div', { class: 'rr-consent-box' }, [h('label', { class: 'rr-consent' }, [h('input', { type: 'checkbox', id: 'rrq-consent' }), h('span', { text: 'Ich willige in die Verarbeitung meiner Angaben für den Rückruf ein (Datenschutzerklärung).' })])]),
       h('button', { type: 'submit', class: 'btn btn-primary btn-block', text: 'Rückruf verbindlich vereinbaren' }),
       error ? h('p', { class: 'rr-error', role: 'alert', text: error }) : null,
       h('a', { href: '#rueckruf', class: 'rr-link rrq-more', text: 'Mehr Termine & E-Mail-Bestätigung', on: { click: goToMain } })
@@ -120,11 +121,13 @@
       var v = hidden.value.split('|');
       var name = form.querySelector('#rrq-name').value.trim();
       var phone = form.querySelector('#rrq-phone').value.trim();
-      var err = !hidden.value ? 'Bitte wählen Sie einen Tag und eine Uhrzeit.'
-        : name.length < 2 ? 'Bitte geben Sie Ihren Namen an.'
-        : phone.replace(/[^\d]/g, '').length < 6 ? 'Bitte geben Sie eine gültige Telefonnummer an.'
-        : !form.querySelector('#rrq-consent').checked ? 'Bitte bestätigen Sie die Einwilligung.' : '';
-      if (err) { keep(form); renderForm(slots, err); restore(); return; }
+      var V = window.RueckrufForm;
+      // problems are marked right at the field – nothing typed gets lost
+      if (!hidden.value) { V.message(form, 'Bitte wählen Sie einen Tag und eine Uhrzeit.', timeBox.nextSibling); timeBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+      if (name.length < 2) return V.invalid(form, form.querySelector('#rrq-name'), 'Bitte geben Sie Ihren Namen an.');
+      if (phone.replace(/[^\d]/g, '').length < 6) return V.invalid(form, form.querySelector('#rrq-phone'), 'Bitte geben Sie eine gültige Telefonnummer an.');
+      if (!form.querySelector('#rrq-consent').checked) return V.invalid(form, form.querySelector('#rrq-consent'), 'Bitte bestätigen Sie noch die Einwilligung zum Datenschutz – erst dann können wir Ihre Anfrage absenden.');
+      V.clear(form);
       var btn = form.querySelector('[type=submit]');
       btn.disabled = true; btn.textContent = 'Wird gebucht …';
       store.book({ date: v[0], start: v[1], name: name, phone: phone, email: '', consent: true, website: form.querySelector('#rrq-website').value })

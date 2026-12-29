@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Rückruf-Tool · Kalenderübersicht (shared by widget and quick panel)
+   Rückruf-Tool · Kalenderübersicht + Formular-Hinweise (shared by widget and quick panel)
    RueckrufCalendar(slots, selectedDate, onPick) -> element
    Month view (Monday-based) with arrows to switch between the months
    from the current month up to the month of the last bookable day.
@@ -123,5 +123,49 @@
 
     draw();
     return wrap;
+  };
+
+  /* ---------- inline validation (shared by widget and quick panel) ----------
+     Marks one field as invalid without rebuilding the form, so everything
+     already typed stays in place. The mark disappears as soon as the field
+     is corrected. */
+  function clearOne(box) {
+    box.classList.remove('is-invalid');
+    var inp = box.querySelector('input');
+    if (inp) { inp.removeAttribute('aria-invalid'); inp.removeAttribute('aria-describedby'); }
+    var msg = box.querySelector('.rr-field-error');
+    if (msg) msg.parentNode.removeChild(msg);
+  }
+  window.RueckrufForm = {
+    clear: function (form) {
+      Array.prototype.forEach.call(form.querySelectorAll('.is-invalid'), clearOne);
+      var g = form.querySelector('.rr-form-error'); if (g) g.parentNode.removeChild(g);
+    },
+    invalid: function (form, input, text) {
+      this.clear(form);
+      var box = input.closest('.rr-field, .rr-consent-box') || input.parentNode;
+      box.classList.add('is-invalid');
+      var msg = document.createElement('p');
+      msg.className = 'rr-field-error';
+      msg.id = input.id + '-error';
+      msg.setAttribute('role', 'alert');
+      msg.textContent = text;
+      box.appendChild(msg);
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', msg.id);
+      var ev = input.type === 'checkbox' ? 'change' : 'input';
+      input.addEventListener(ev, function once() { clearOne(box); input.removeEventListener(ev, once); });
+      input.focus({ preventScroll: true });
+      if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    },
+    // general message (e.g. server error) shown above the submit button
+    message: function (form, text, before) {
+      this.clear(form);
+      var p = document.createElement('p');
+      p.className = 'rr-error rr-form-error';
+      p.setAttribute('role', 'alert');
+      p.textContent = text;
+      (before && before.parentNode ? before.parentNode : form).insertBefore(p, before || null);
+    }
   };
 })();

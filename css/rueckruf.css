@@ -294,3 +294,15 @@
 @media (max-width: 1200px) { .hide-md { display: none; } }
 .header-termin { white-space: nowrap; }
 @media (max-width: 400px) { .header-actions .header-mail { display: none; } }
+
+/* ---------- inline validation ---------- */
+.rr-field.is-invalid input { border-color: var(--erdbeere); box-shadow: 0 0 0 3px rgba(227, 6, 19, .12); }
+.rr-field-error { color: var(--erdbeere); font-weight: 700; font-size: .85rem; margin: 6px 0 0; }
+.rr-consent-box { border-radius: var(--radius-s, 10px); transition: background .15s ease; }
+.rr-consent-box.is-invalid { background: var(--guave); border: 2px solid var(--erdbeere); padding: 12px 14px; margin: 4px 0 12px; }
+.rr-consent-box.is-invalid .rr-consent { color: var(--heading); margin-top: 0; }
+.rr-consent-box.is-invalid .rr-consent input { outline: 2px solid var(--erdbeere); outline-offset: 1px; }
+.rr-consent-box .rr-field-error { margin: 8px 0 0 28px; }
+.rrq-body .rr-consent-box.is-invalid { padding: 10px 12px; }
+.rrq-body .rr-consent-box.is-invalid .rr-consent { margin: 0; }
+.rr-form-error { margin: 0 0 12px; }
